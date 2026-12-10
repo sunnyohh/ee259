@@ -5953,9 +5953,9 @@
       const ctx = s06ScopeCanvas.getContext('2d');
       const left = [12, 247, 482];
       const f0 = 3, slope = 12, delay = 0.20; // Normalized units, not a 77 GHz time scale.
-      const sampleTime = 0.68;
+      const chirpCount = 2, sampleTime = 1.48;
       const txPhase = u => 2 * Math.PI * (f0 * u + slope * u * u / 2) - 3 * tPhase;
-      const x = (p, u) => left[p] + 28 + 178 * u;
+      const x = (p, u) => left[p] + 28 + 178 * (u / chirpCount);
       const fY = f => 220 - 9.5 * f;
       const cyan = '#22d3ee', amber = '#fbbf24', green = '#34d399';
       const label = (str, px, py, color = '#cbd5e1') => { ctx.fillStyle = color; ctx.fillText(str, px, py); };
@@ -5963,10 +5963,10 @@
         ctx.lineWidth = width; ctx.strokeStyle = color; ctx.beginPath();
         ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       };
-      const trace = (p, begin, value, color, count) => {
+      const trace = (p, begin, end, value, color, count) => {
         ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
         for (let k = 0; k <= count; k++) {
-          const u = begin + (1 - begin) * k / count;
+          const u = begin + (end - begin) * k / count;
           const y = value(u);
           if (k === 0) ctx.moveTo(x(p, u), y); else ctx.lineTo(x(p, u), y);
         }
@@ -5982,23 +5982,34 @@
       for (let p = 0; p < 3; p++) {
         ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
         ctx.strokeRect(left[p], 42, 226, 190);
-        line(x(p, 0), 219, x(p, 1), 219, '#475569');
+        line(x(p, 0), 219, x(p, chirpCount), 219, '#475569');
         line(x(p, 0), 219, x(p, 0), 58, '#475569');
-        label('t', x(p, 1) + 6, 223);
+        ctx.setLineDash([3, 4]);
+        line(x(p, 1), 59, x(p, 1), 219, '#64748b', 1);
+        ctx.setLineDash([]);
+        label('Chirp 1', x(p, 0.5) - 20, 228);
+        label('Chirp 2', x(p, 1.5) - 20, 228);
+        label('t', x(p, chirpCount) + 6, 223);
         label(p === 1 ? 'f' : '진폭', left[p] + 2, 61);
       }
-      line(x(0, 0), 143, x(0, 1), 143, '#475569');
-      line(x(2, 0), 143, x(2, 1), 143, '#475569');
+      line(x(0, 0), 143, x(0, chirpCount), 143, '#475569');
+      line(x(2, 0), 143, x(2, chirpCount), 143, '#475569');
 
-      trace(0, 0, u => 143 - 48 * Math.sin(txPhase(u)), cyan, 300);
-      trace(1, 0, u => fY(f0 + slope * u), cyan, 1);
-      trace(1, delay, u => fY(f0 + slope * (u - delay)), amber, 1);
-      trace(2, delay, u => 143 - 48 * Math.cos(txPhase(u) - txPhase(u - delay)), green, 240);
+      for (let k = 0; k < chirpCount; k++) {
+        const txEnd = k + 1;
+        const rxStart = k + delay, rxEnd = Math.min(txEnd + delay, chirpCount);
+        trace(0, k, txEnd, u => 143 - 48 * Math.sin(txPhase(u - k)), cyan, 220);
+        trace(1, k, txEnd, u => fY(f0 + slope * (u - k)), cyan, 1);
+        trace(1, rxStart, rxEnd, u => fY(f0 + slope * (u - rxStart)), amber, 1);
+        // Leave boundaries blank where TX and RX are not from the same chirp.
+        trace(2, rxStart, txEnd, u => 143 - 48 * Math.cos(txPhase(u - k) - txPhase(u - rxStart)), green, 160);
+      }
 
       const measureX = x(1, sampleTime);
-      const txY = fY(f0 + slope * sampleTime), rxY = fY(f0 + slope * (sampleTime - delay));
+      const localTime = sampleTime - Math.floor(sampleTime);
+      const txY = fY(f0 + slope * localTime), rxY = fY(f0 + slope * (localTime - delay));
       line(measureX, txY, measureX, rxY, '#f8fafc', 2);
-      label('f_b = bτ', measureX + 6, (txY + rxY) / 2 + 5, '#f8fafc');
+      label('f_b = bτ', measureX - 57, (txY + rxY) / 2 + 5, '#f8fafc');
       label('TX', x(1, 0.89), fY(f0 + slope * 0.89) - 10, cyan);
       label('RX', x(1, 0.89), fY(f0 + slope * (0.89 - delay)) + 16, amber);
       line(x(1, 0), 209, x(1, delay), 209, amber);
@@ -6007,7 +6018,7 @@
       label('진폭은 일정 · 마루 간격이 좁아짐', left[0] + 7, 254);
       label('가로: 지연 τ · 세로: 차 주파수 f_b', left[1] + 7, 254);
       label('같은 chirp가 겹치는 구간만 표시', left[2] + 7, 254);
-      label('정지 표적 · 한 chirp 모식도 · 실제 주파수 및 시간 배율 아님', 20, 277);
+      label('정지 표적 · 연속 chirp 2개 모식도 · idle time 생략 · 실제 주파수와 시간 배율 아님', 20, 277);
       s06ScopeTex.needsUpdate = true;
     }
 
