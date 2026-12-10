@@ -3671,56 +3671,46 @@
     s01RadarGroup.add(new THREE.Points(radarStaticGeo, radarPointMat));
     s01RadarGroup.add(makeLabel('금속 가드레일 (높은 RCS · 정지 클러터)', '', [6.35, 1.85, -14]));
 
-    /* --- 3B. Build LIDAR VIEW Layer (Static Road/Infra + Dynamic Synced Actor Point Clouds!) --- */
-    const allLidarCloudEntries = [];
-    const lidarPointMat = new THREE.PointsMaterial({ size: 0.115, vertexColors: true, transparent: true, opacity: 0.96 });
+    /* --- 3B. Build LIDAR VIEW Layer (True 360° Raycasted Non-Penetrating Surface Point Cloud + Beam Persistence Fade!) --- */
+    const S01_LIDAR_ORIGIN = new THREE.Vector3(0, 1.62, 10.9);
+    const S01_LIDAR_OMEGA = 2.15; // rad/s (~2.9s per 360° revolution)
+    const S01_N_AZ = 560;         // 0.64° horizontal angular resolution
 
-    function pushPointToBuffers(posArr, intArr, hgtArr, x, y, z, intensity) {
-      posArr.push(x, y, z);
-      const ic = new THREE.Color();
-      if (intensity > 0.82) {
-        ic.setRGB(0.88, 1.0, 0.78); // High-intensity retro-reflective lane & sign!
-      } else if (intensity > 0.55) {
-        ic.setRGB(0.22, 0.92, 0.76);
-      } else if (intensity > 0.30) {
-        ic.setRGB(0.12, 0.68, 0.72);
-      } else {
-        ic.setRGB(0.09, 0.22, 0.34); // Dark NIR-absorbing asphalt
-      }
-      intArr.push(ic.r, ic.g, ic.b);
+    // 50 Non-Uniform Vertical Laser Channels (deg): dense near horizon (-4.8°..+2.8°) for cars/pedestrian/lanes + steep road rings + gantry/sign
+    const S01_EL_DEG = (() => {
+      const arr = [];
+      // 14 near/mid road ring channels (-23.5° to -5.3°)
+      for (let i = 0; i < 14; i++) arr.push(-23.5 + (i / 13) * 18.2);
+      // 26 high-density horizon/vehicle/pedestrian channels (-4.85° to +2.65°)
+      for (let i = 0; i < 26; i++) arr.push(-4.85 + (i / 25) * 7.50);
+      // 10 upward sign & traffic-light gantry channels (+3.0° to +8.4°)
+      for (let i = 0; i < 10; i++) arr.push(3.0 + (i / 9) * 5.4);
+      return Float32Array.from(arr);
+    })();
+    const S01_N_EL = S01_EL_DEG.length; // 50
+    const S01_TOTAL_PTS = S01_N_AZ * S01_N_EL; // 28,000 rays
 
-      const hc = new THREE.Color();
-      const normH = THREE.MathUtils.clamp(y / 5.8, 0, 1);
-      hc.setHSL(0.56 - normH * 0.48, 0.92, 0.52);
-      hgtArr.push(hc.r, hc.g, hc.b);
+    const s01AzRad = new Float32Array(S01_N_AZ);
+    const s01SinAz = new Float32Array(S01_N_AZ);
+    const s01CosAz = new Float32Array(S01_N_AZ);
+    for (let ai = 0; ai < S01_N_AZ; ai++) {
+      const az = (ai / S01_N_AZ) * Math.PI * 2;
+      s01AzRad[ai] = az;
+      // az = 0 -> straight ahead (-Z), az = +PI/2 -> right (+X), az = PI -> rear (+Z), az = 3PI/2 -> left (-X)
+      s01SinAz[ai] = Math.sin(az);
+      s01CosAz[ai] = -Math.cos(az);
     }
 
-    function buildLidarPointsObject(posArr, intArr, hgtArr) {
-      const intLightArr = new Array(intArr.length);
-      for (let i = 0; i < intArr.length; i += 3) {
-        const r = intArr[i], g = intArr[i + 1];
-        if (r > 0.80) {
-          intLightArr[i] = 0.90; intLightArr[i + 1] = 0.24; intLightArr[i + 2] = 0.04; // Retro-reflective lane/sign
-        } else if (g > 0.85) {
-          intLightArr[i] = 0.02; intLightArr[i + 1] = 0.60; intLightArr[i + 2] = 0.42;
-        } else if (g > 0.50) {
-          intLightArr[i] = 0.06; intLightArr[i + 1] = 0.44; intLightArr[i + 2] = 0.78;
-        } else {
-          intLightArr[i] = 0.58; intLightArr[i + 1] = 0.64; intLightArr[i + 2] = 0.73; // Asphalt
-        }
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(intArr.slice(), 3));
-      allLidarCloudEntries.push({ geo, intArr, intLightArr, hgtArr });
-      return new THREE.Points(geo, lidarPointMat);
+    const s01TanEl = new Float32Array(S01_N_EL);
+    for (let ei = 0; ei < S01_N_EL; ei++) {
+      s01TanEl[ei] = Math.tan((S01_EL_DEG[ei] * Math.PI) / 180);
     }
 
     // Helper: check if road (x, z) hits lane marking or crosswalk (High NIR Retro-reflectivity!)
     function isRoadRetroReflective(x, z) {
-      if ((Math.abs(x - (-1.82)) < 0.08 || Math.abs(x - (-1.68)) < 0.08)) return true;
-      if (Math.abs(x - (-5.5)) < 0.09 || Math.abs(x - 5.5) < 0.09) return true;
-      if (Math.abs(x - 1.75) < 0.09) {
+      if (Math.abs(x - (-1.82)) < 0.085 || Math.abs(x - (-1.68)) < 0.085) return true;
+      if (Math.abs(x - (-5.5)) < 0.095 || Math.abs(x - 5.5) < 0.095) return true;
+      if (Math.abs(x - 1.75) < 0.095) {
         const mod = ((z - 22) % 5.0 + 5.0) % 5.0;
         if (mod < 1.3 || mod > 3.7) return true;
       }
@@ -3731,125 +3721,402 @@
       return false;
     }
 
-    const staticPos = [], staticInt = [], staticHgt = [];
-    // Concentric spinning LiDAR scan rings on road around Ego Roof (0, 1.62, 10.9)
-    for (let r = 3.2; r <= 44; r += 0.78) {
-      const steps = Math.floor(110 + r * 4.5);
-      for (let s = 0; s < steps; s++) {
-        const ang = (s / steps) * Math.PI * 2;
-        const px = Math.cos(ang) * r;
-        const pz = 10.9 + Math.sin(ang) * r;
-        if (px < -7.2 || px > 7.2 || pz > 25 || pz < -48) continue;
-        const retro = isRoadRetroReflective(px, pz);
-        pushPointToBuffers(staticPos, staticInt, staticHgt, px, 0.02, pz, retro ? 0.95 : 0.13);
-      }
-    }
-    // Dense points directly along lane markings
-    for (let z = 22; z >= -46; z -= 0.18) {
-      pushPointToBuffers(staticPos, staticInt, staticHgt, -1.82 + (Math.random() - 0.5) * 0.06, 0.025, z, 0.95);
-      pushPointToBuffers(staticPos, staticInt, staticHgt, -1.68 + (Math.random() - 0.5) * 0.06, 0.025, z, 0.95);
-      pushPointToBuffers(staticPos, staticInt, staticHgt, -5.5 + (Math.random() - 0.5) * 0.06, 0.025, z, 0.92);
-      pushPointToBuffers(staticPos, staticInt, staticHgt, 5.5 + (Math.random() - 0.5) * 0.06, 0.025, z, 0.92);
-      const mod = ((z - 22) % 5.0 + 5.0) % 5.0;
-      if (mod < 1.3 || mod > 3.7) {
-        pushPointToBuffers(staticPos, staticInt, staticHgt, 1.75 + (Math.random() - 0.5) * 0.07, 0.025, z, 0.95);
-      }
-    }
-    // Guardrail dense points
-    for (let i = 0; i < 950; i++) {
-      const gz = 18 - Math.random() * 64;
-      const gy = 0.25 + Math.random() * 0.68;
-      pushPointToBuffers(staticPos, staticInt, staticHgt, 6.35 + (Math.random() - 0.5) * 0.14, gy, gz, 0.66);
-    }
-    // Retro-reflective Sign Plate ("SPEED 60" — high uniform intensity, text color lost!)
-    for (let i = 0; i < 360; i++) {
-      pushPointToBuffers(staticPos, staticInt, staticHgt, 5.95 + (Math.random() - 0.5) * 1.22, 2.85 + (Math.random() - 0.5) * 1.22, -10.95, 0.96);
-    }
-    // Traffic light gantry & housing
-    for (let i = 0; i < 420; i++) {
-      if (i < 160) {
-        pushPointToBuffers(staticPos, staticInt, staticHgt, 5.9 + (Math.random() - 0.5) * 0.22, Math.random() * 6.1, -22.5 + (Math.random() - 0.5) * 0.22, 0.42);
-      } else if (i < 280) {
-        pushPointToBuffers(staticPos, staticInt, staticHgt, -0.8 + Math.random() * 6.7, 5.8 + (Math.random() - 0.5) * 0.16, -22.5, 0.42);
-      } else {
-        pushPointToBuffers(staticPos, staticInt, staticHgt, 0.2 + (Math.random() - 0.5) * 1.55, 5.75 + (Math.random() - 0.5) * 0.54, -22.3, 0.38);
-      }
-    }
-    s01LidarGroup.add(buildLidarPointsObject(staticPos, staticInt, staticHgt));
+    const s01LidarPosArr = new Float32Array(S01_TOTAL_PTS * 3);
+    const s01LidarColArr = new Float32Array(S01_TOTAL_PTS * 3);
+    const s01LidarAlphaArr = new Float32Array(S01_TOTAL_PTS);
+    const s01LidarBoostArr = new Float32Array(S01_TOTAL_PTS);
 
-    // Build Dynamic Local LiDAR Point Clouds for Moving Vehicles & Pedestrian!
-    function createDynamicCarLidarGroup() {
-      const grp = new THREE.Group();
-      const pArr = [], iArr = [], hArr = [];
-      for (let i = 0; i < 1150; i++) {
-        const isCabin = Math.random() < 0.36;
-        const w = isCabin ? 1.72 : 2.0;
-        const h = isCabin ? 0.56 : 0.68;
-        const d = isCabin ? 2.3 : 4.4;
-        const y0 = isCabin ? 1.22 : 0.62;
-        const z0 = isCabin ? -0.15 : 0;
-        const face = Math.floor(Math.random() * 5);
-        let x = (Math.random() - 0.5) * w;
-        let y = y0 + (Math.random() - 0.5) * h;
-        let z = z0 + (Math.random() - 0.5) * d;
-        if (face === 0) y = y0 + h / 2;
-        else if (face === 1) z = z0 + d / 2;
-        else if (face === 2) z = z0 - d / 2;
-        else if (face === 3) x = -w / 2;
-        else x = w / 2;
-        const isPlate = (Math.abs(z - 2.2) < 0.08 && Math.abs(x) < 0.35 && Math.abs(y - 0.52) < 0.12);
-        pushPointToBuffers(pArr, iArr, hArr, x, y, z, isPlate ? 0.95 : 0.48);
-      }
-      grp.add(buildLidarPointsObject(pArr, iArr, hArr));
-      s01LidarGroup.add(grp);
-      return grp;
-    }
+    const s01LidarGeo = new THREE.BufferGeometry();
+    const s01PosAttr = new THREE.BufferAttribute(s01LidarPosArr, 3);
+    const s01ColAttr = new THREE.BufferAttribute(s01LidarColArr, 3);
+    const s01AlphaAttr = new THREE.BufferAttribute(s01LidarAlphaArr, 1);
+    const s01BoostAttr = new THREE.BufferAttribute(s01LidarBoostArr, 1);
+    s01PosAttr.setUsage(THREE.DynamicDrawUsage);
+    s01ColAttr.setUsage(THREE.DynamicDrawUsage);
+    s01AlphaAttr.setUsage(THREE.DynamicDrawUsage);
+    s01BoostAttr.setUsage(THREE.DynamicDrawUsage);
+    s01LidarGeo.setAttribute('position', s01PosAttr);
+    s01LidarGeo.setAttribute('color', s01ColAttr);
+    s01LidarGeo.setAttribute('aAlpha', s01AlphaAttr);
+    s01LidarGeo.setAttribute('aBoost', s01BoostAttr);
+    s01LidarGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, -10), 65);
 
-    const lidarLeadGroup = createDynamicCarLidarGroup();
-    lidarLeadGroup.add(makeLabel('브레이크등 점등 여부 감지 불가', 'rose', [0, 1.85, 1.3]));
+    const s01LidarShaderMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uBaseSize: { value: 3.7 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uIsLight: { value: 0.0 }
+      },
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      vertexShader: `
+        attribute float aAlpha;
+        attribute float aBoost;
+        uniform float uBaseSize;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vBoost;
+        void main() {
+          vColor = color;
+          vAlpha = aAlpha;
+          vBoost = aBoost;
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          float dist = max(2.2, -mvPosition.z);
+          float atten = clamp(12.5 / pow(dist, 0.68), 0.88, 2.35);
+          gl_PointSize = uBaseSize * uPixelRatio * atten * (1.0 + 0.58 * aBoost);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform float uIsLight;
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vBoost;
+        void main() {
+          if (vAlpha <= 0.006) discard;
+          vec2 cxy = 2.0 * gl_PointCoord - 1.0;
+          float r2 = dot(cxy, cxy);
+          if (r2 > 1.0) discard;
+          float edge = smoothstep(1.0, 0.35, r2);
+          vec3 beamTint = mix(vec3(0.62, 1.0, 0.86), vec3(0.02, 0.50, 0.34), uIsLight);
+          vec3 col = mix(vColor, mix(vColor * 1.28, beamTint, 0.42), vBoost);
+          gl_FragColor = vec4(col, vAlpha * edge);
+        }
+      `
+    });
+    const s01LidarPointsMesh = new THREE.Points(s01LidarGeo, s01LidarShaderMat);
+    s01LidarPointsMesh.frustumCulled = false;
+    s01LidarGroup.add(s01LidarPointsMesh);
 
-    const lidarFastGroup = createDynamicCarLidarGroup();
+    // Visible Roof LiDAR Turret + Non-Penetrating 3D Laser Beam Rays & Trailing Curtain!
+    const s01RoofPuck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.26, 0.24, 20),
+      new THREE.MeshBasicMaterial({ color: 0x34d399 })
+    );
+    s01RoofPuck.position.copy(S01_LIDAR_ORIGIN);
+    s01LidarGroup.add(s01RoofPuck);
 
-    const lidarOncGroup = createDynamicCarLidarGroup();
-    lidarOncGroup.rotation.y = Math.PI;
+    // 22 Discrete 3D Laser Rays along active azimuth slice (terminating on first hit surface!)
+    const S01_BEAM_CH = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 34, 37, 40, 43, 46, 49];
+    const s01BeamRayPos = new Float32Array(S01_BEAM_CH.length * 2 * 3);
+    const s01BeamRayGeo = new THREE.BufferGeometry();
+    s01BeamRayGeo.setAttribute('position', new THREE.BufferAttribute(s01BeamRayPos, 3));
+    const s01BeamRayLines = new THREE.LineSegments(
+      s01BeamRayGeo,
+      new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.62 })
+    );
+    s01BeamRayLines.frustumCulled = false;
+    s01LidarGroup.add(s01BeamRayLines);
 
-    const lidarPedGroup = new THREE.Group();
-    {
-      const pArr = [], iArr = [], hArr = [];
-      for (let i = 0; i < 320; i++) {
-        const py = 0.2 + Math.random() * 1.62;
-        const rad = py > 1.48 ? 0.18 : 0.24;
-        const a = Math.random() * Math.PI * 2;
-        pushPointToBuffers(pArr, iArr, hArr, Math.cos(a) * rad * Math.random(), py, Math.sin(a) * rad * Math.random(), 0.44);
-      }
-      lidarPedGroup.add(buildLidarPointsObject(pArr, iArr, hArr));
-      s01LidarGroup.add(lidarPedGroup);
-    }
-
-    // Spinning LiDAR Laser Sweep Sector
-    const sweepGeo = new THREE.RingGeometry(0.25, 28, 12, 1, 0, 0.24);
-    sweepGeo.rotateX(-Math.PI / 2);
-    const lidarSweepMesh = new THREE.Mesh(
-      sweepGeo,
+    // 3D Obstacle-Clipped Trailing Laser Sweep Curtain (18 trailing azimuth slices -> 17 triangles)
+    const S01_FAN_STEPS = 18;
+    const s01FanPos = new Float32Array((S01_FAN_STEPS - 1) * 3 * 3);
+    const s01FanGeo = new THREE.BufferGeometry();
+    s01FanGeo.setAttribute('position', new THREE.BufferAttribute(s01FanPos, 3));
+    const s01FanMesh = new THREE.Mesh(
+      s01FanGeo,
       new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
     );
-    lidarSweepMesh.position.set(0, 0.08, 10.9);
-    s01LidarGroup.add(lidarSweepMesh);
+    s01FanMesh.frustumCulled = false;
+    s01LidarGroup.add(s01FanMesh);
+
+    // Reusable 2D-hit scratch buffers for ultra-fast cylindrical raycasting (~0.25ms/frame)
+    const _s01BoxR0 = new Float32Array(16);
+    const _s01BoxR1 = new Float32Array(16);
+    const _s01BoxIdx = new Int32Array(16);
+    const _s01FanEndX = new Float32Array(S01_N_AZ);
+    const _s01FanEndY = new Float32Array(S01_N_AZ);
+    const _s01FanEndZ = new Float32Array(S01_N_AZ);
+
+    let _s01LastLeadZ = -6.5, _s01LastFastZ = 1.0, _s01LastOncZ = -27.0, _s01LastPedX = 4.35, _s01LastElapsed = 0;
+
+    function updateSlide01LidarScan(elapsed, leadZ, fastZ, oncZ, pedX) {
+      _s01LastElapsed = elapsed;
+      _s01LastLeadZ = leadZ;
+      _s01LastFastZ = fastZ;
+      _s01LastOncZ = oncZ;
+      _s01LastPedX = pedX;
+
+      const Ox = S01_LIDAR_ORIGIN.x; // 0
+      const Oy = S01_LIDAR_ORIGIN.y; // 1.62
+      const Oz = S01_LIDAR_ORIGIN.z; // 10.9
+
+      s01LidarShaderMat.uniforms.uIsLight.value = isLightTheme ? 1.0 : 0.0;
+      s01LidarShaderMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Scene 3D Occluding AABBs: [minX, maxX, minY, maxY, minZ, maxZ, baseIntensity, kind]
+      // kind: 0 = Ego self-mask (blocks ray), 1 = LeadCarlower, 2 = CarCabin, 3 =CarLower, 4 = Guardrail, 5 = RetroSign, 6 = Pole/Gantry, 7 = Pedestrian
+      const boxes = [
+        // 0: Ego vehicle chassis (self-occlusion blocks rays hitting Ego's own hood/trunk!)
+        [-1.02, 1.02, 0.05, 1.12, 8.78, 13.22, 0.0, 0],
+        // 1: Lead Braking Car (x=0, z=leadZ) — lower body (with retro rear plate!) & upper cabin
+        [-1.00, 1.00, 0.22, 0.96, leadZ - 2.20, leadZ + 2.20, 0.54, 1],
+        [-0.86, 0.86, 0.96, 1.50, leadZ - 1.30, leadZ + 1.00, 0.38, 2],
+        // 2: Right Overtaking Car (x=3.55, z=fastZ) — lower body & upper cabin
+        [2.55, 4.55, 0.22, 0.96, fastZ - 2.20, fastZ + 2.20, 0.54, 3],
+        [2.69, 4.41, 0.96, 1.50, fastZ - 1.30, fastZ + 1.00, 0.38, 2],
+        // 3: Left Oncoming Car (x=-3.55, z=oncZ, rotated PI) — lower body & upper cabin
+        [-4.55, -2.55, 0.22, 0.96, oncZ - 2.20, oncZ + 2.20, 0.54, 3],
+        [-4.41, -2.69, 0.96, 1.50, oncZ - 1.00, oncZ + 1.30, 0.38, 2],
+        // 4: Crossing Pedestrian (x=pedX, z=-18.8) — body & head
+        [pedX - 0.26, pedX + 0.26, 0.04, 1.48, -19.06, -18.54, 0.46, 7],
+        [pedX - 0.19, pedX + 0.19, 1.48, 1.88, -18.99, -18.61, 0.48, 7],
+        // 5: Right Metallic Guardrail (x=6.38, blocks road beyond x>6.38!)
+        [6.27, 6.49, 0.18, 0.96, -47.0, 23.0, 0.68, 4],
+        // 6: Retro-reflective "SPEED 60" Sign Post & Plate (x=5.95, z=-10.95)
+        [5.87, 6.03, 0.02, 2.24, -11.06, -10.90, 0.42, 6],
+        [5.32, 6.58, 2.22, 3.48, -11.04, -10.89, 0.97, 5],
+        // 7: Traffic Light Pole, Gantry Arm, & Housing (z=-22.5)
+        [5.74, 6.06, 0.02, 6.18, -22.66, -22.34, 0.42, 6],
+        [-0.85, 5.95, 5.70, 5.90, -22.60, -22.40, 0.42, 6],
+        [-0.58, 0.98, 5.46, 6.04, -22.68, -22.24, 0.40, 6]
+      ];
+      const nBoxes = boxes.length;
+
+      const TWO_PI = Math.PI * 2;
+      const beamAz = ((elapsed * S01_LIDAR_OMEGA) % TWO_PI + TWO_PI) % TWO_PI;
+      const beamAzIdx = Math.floor((beamAz / TWO_PI) * S01_N_AZ) % S01_N_AZ;
+      const isIntMode = s01State.lidarColorMode === 'intensity';
+      const light = isLightTheme;
+
+      for (let ai = 0; ai < S01_N_AZ; ai++) {
+        const ux = s01SinAz[ai];
+        const uz = s01CosAz[ai];
+        const invUx = Math.abs(ux) > 1e-6 ? 1.0 / ux : (ux >= 0 ? 1e6 : -1e6);
+        const invUz = Math.abs(uz) > 1e-6 ? 1.0 / uz : (uz >= 0 ? 1e6 : -1e6);
+
+        // Temporal sweep persistence for this azimuth:
+        // lag = 0 right as the beam passes -> vivid opaque (alpha = 1.0, boost = 1.0),
+        // lag grows behind the beam -> smoothly fades/becomes translucent until next sweep!
+        const lag = ((beamAz - s01AzRad[ai]) % TWO_PI + TWO_PI) % TWO_PI;
+        const uLag = lag / TWO_PI; // 0.0 at beam front -> 1.0 right before next hit
+        let azAlpha, azBoost;
+        if (uLag < 0.052) {
+          azAlpha = 1.0;
+          azBoost = 1.0 - (uLag / 0.052);
+        } else {
+          const tDecay = (uLag - 0.052) / 0.948;
+          azAlpha = 0.11 + 0.89 * Math.pow(1.0 - tDecay, 1.65);
+          azBoost = 0.0;
+        }
+
+        // 2D horizontal slab filter against all scene AABBs (done ONCE per azimuth for all 50 channels!)
+        let hitBoxCount = 0;
+        for (let b = 0; b < nBoxes; b++) {
+          const bx = boxes[b];
+          const tx0 = (bx[0] - Ox) * invUx;
+          const tx1 = (bx[1] - Ox) * invUx;
+          const tz0 = (bx[4] - Oz) * invUz;
+          const tz1 = (bx[5] - Oz) * invUz;
+          const rEnter = Math.max(0.15, tx0 < tx1 ? tx0 : tx1, tz0 < tz1 ? tz0 : tz1);
+          const rExit  = Math.min(54.0, tx0 > tx1 ? tx0 : tx1, tz0 > tz1 ? tz0 : tz1);
+          if (rExit > rEnter) {
+            _s01BoxIdx[hitBoxCount] = b;
+            _s01BoxR0[hitBoxCount] = rEnter;
+            _s01BoxR1[hitBoxCount] = rExit;
+            hitBoxCount++;
+          }
+        }
+
+        // Default fan curtain endpoint if no ground/obstacle hit
+        let fanR = 26.0, fanY = 0.05;
+
+        const basePtIdx = ai * S01_N_EL;
+        for (let ei = 0; ei < S01_N_EL; ei++) {
+          const pIdx = basePtIdx + ei;
+          const p3 = pIdx * 3;
+          const tanEl = s01TanEl[ei];
+
+          // Fast reject for upward sky rays on azimuths with zero obstacle overlap
+          if (hitBoxCount === 0 && tanEl >= -0.002) {
+            s01LidarPosArr[p3] = 0; s01LidarPosArr[p3 + 1] = -999; s01LidarPosArr[p3 + 2] = 0;
+            s01LidarAlphaArr[pIdx] = 0;
+            s01LidarBoostArr[pIdx] = 0;
+            continue;
+          }
+
+          let bestR = 1e9;
+          let bestY = 0;
+          let bestKind = -1; // -2 = road, >=0 = box kind
+          let bestInt = 0.14;
+
+          // 1) Road plane intersection (y = 0.02)
+          if (tanEl < -0.002) {
+            const rRoad = (0.02 - Oy) / tanEl; // Oy = 1.62 -> -1.60 / tanEl
+            if (rRoad > 0.5 && rRoad <= 52.0) {
+              const rx = Ox + ux * rRoad;
+              const rz = Oz + uz * rRoad;
+              if (rx >= -7.25 && rx <= 7.25 && rz >= -47.5 && rz <= 24.5) {
+                bestR = rRoad;
+                bestY = 0.025;
+                bestKind = -2;
+              }
+            }
+          }
+
+          // 2) Nearest solid obstacle surface intersection (First-Hit ONLY -> zero penetration!)
+          for (let h = 0; h < hitBoxCount; h++) {
+            const r0 = _s01BoxR0[h];
+            if (r0 >= bestR) continue;
+            const r1 = _s01BoxR1[h];
+            const bx = boxes[_s01BoxIdx[h]];
+            const minY = bx[2], maxY = bx[3];
+
+            const yAtEnter = Oy + r0 * tanEl;
+            let hitR = -1, hitY = 0, isTopFace = false;
+            if (yAtEnter >= minY && yAtEnter <= maxY) {
+              // Hit vertical LiDAR-facing side/bumper face!
+              hitR = r0;
+              hitY = yAtEnter;
+            } else if (tanEl < -1e-5 && Oy > maxY) {
+              // Check top/roof face (y = maxY)
+              const rTop = (maxY - Oy) / tanEl;
+              if (rTop >= r0 && rTop <= r1) {
+                hitR = rTop;
+                hitY = maxY;
+                isTopFace = true;
+              }
+            } else if (tanEl > 1e-5 && Oy < minY) {
+              // Check bottom face (y = minY, e.g. overhead gantry/sign)
+              const rBot = (minY - Oy) / tanEl;
+              if (rBot >= r0 && rBot <= r1) {
+                hitR = rBot;
+                hitY = minY;
+              }
+            }
+
+            if (hitR > 0 && hitR < bestR) {
+              bestR = hitR;
+              bestY = hitY;
+              bestKind = bx[7];
+              bestInt = isTopFace ? bx[6] * 0.78 : bx[6];
+            }
+          }
+
+          // Discard sky misses or rays blocked by Ego's own body (bestKind === 0)
+          if (bestKind === -1 || bestKind === 0) {
+            s01LidarPosArr[p3] = 0; s01LidarPosArr[p3 + 1] = -999; s01LidarPosArr[p3 + 2] = 0;
+            s01LidarAlphaArr[pIdx] = 0;
+            s01LidarBoostArr[pIdx] = 0;
+            continue;
+          }
+
+          const hx = Ox + ux * bestR;
+          const hz = Oz + uz * bestR;
+          s01LidarPosArr[p3]     = hx;
+          s01LidarPosArr[p3 + 1] = bestY;
+          s01LidarPosArr[p3 + 2] = hz;
+          s01LidarAlphaArr[pIdx] = azAlpha;
+          s01LidarBoostArr[pIdx] = azBoost;
+
+          // Capture mid-horizon ray (ei === 18, ~ -3.6°) for clipping the 3D green sweep curtain against cars!
+          if (ei === 18) {
+            fanR = Math.min(bestR, 28.0);
+            fanY = bestR <= 28.0 ? bestY + 0.04 : Oy + 28.0 * tanEl;
+          }
+
+          // Compute exact NIR Intensity or Height RGB color
+          let intensity = bestInt;
+          if (bestKind === -2) {
+            intensity = isRoadRetroReflective(hx, hz) ? 0.95 : 0.14;
+          } else if (bestKind === 1) {
+            // High-intensity retro-reflective rear license plate on Lead Car!
+            if (Math.abs(hz - (leadZ + 2.20)) < 0.09 && Math.abs(hx) < 0.38 && bestY > 0.40 && bestY < 0.66) {
+              intensity = 0.96;
+            }
+          }
+
+          let cr, cg, cb;
+          if (isIntMode) {
+            if (!light) {
+              if (intensity > 0.82)      { cr = 0.90; cg = 1.00; cb = 0.76; } // Retro-reflective lane/sign/plate
+              else if (intensity > 0.50) { cr = 0.20; cg = 0.94; cb = 0.76; } // Vehicle body / guardrail
+              else if (intensity > 0.30) { cr = 0.12; cg = 0.70; cb = 0.74; } // Cabin / pedestrian / gantry
+              else                       { cr = 0.11; cg = 0.28; cb = 0.44; } // Dark NIR-absorbing asphalt
+            } else {
+              if (intensity > 0.82)      { cr = 0.90; cg = 0.24; cb = 0.04; }
+              else if (intensity > 0.50) { cr = 0.02; cg = 0.60; cb = 0.42; }
+              else if (intensity > 0.30) { cr = 0.06; cg = 0.44; cb = 0.78; }
+              else                       { cr = 0.55; cg = 0.62; cb = 0.72; }
+            }
+          } else {
+            // Height / Z colormap (HSL 0.56 -> 0.08)
+            const normH = THREE.MathUtils.clamp(bestY / 5.8, 0, 1);
+            _tmpLidarCol.setHSL(0.56 - normH * 0.48, 0.92, light ? 0.42 : 0.54);
+            cr = _tmpLidarCol.r; cg = _tmpLidarCol.g; cb = _tmpLidarCol.b;
+          }
+
+          s01LidarColArr[p3]     = cr;
+          s01LidarColArr[p3 + 1] = cg;
+          s01LidarColArr[p3 + 2] = cb;
+        }
+
+        _s01FanEndX[ai] = Ox + ux * fanR;
+        _s01FanEndY[ai] = fanY;
+        _s01FanEndZ[ai] = Oz + uz * fanR;
+      }
+
+      // Update 22 discrete 3D laser rays along active beamAzIdx (stopping right on the hit surface!)
+      const bBase = beamAzIdx * S01_N_EL;
+      const bUx = s01SinAz[beamAzIdx], bUz = s01CosAz[beamAzIdx];
+      for (let k = 0; k < S01_BEAM_CH.length; k++) {
+        const ei = S01_BEAM_CH[k];
+        const pIdx = bBase + ei;
+        const p3 = pIdx * 3;
+        const r6 = k * 6;
+        s01BeamRayPos[r6]     = Ox;
+        s01BeamRayPos[r6 + 1] = Oy;
+        s01BeamRayPos[r6 + 2] = Oz;
+        if (s01LidarAlphaArr[pIdx] > 0.005 && s01LidarPosArr[p3 + 1] > -100) {
+          s01BeamRayPos[r6 + 3] = s01LidarPosArr[p3];
+          s01BeamRayPos[r6 + 4] = s01LidarPosArr[p3 + 1];
+          s01BeamRayPos[r6 + 5] = s01LidarPosArr[p3 + 2];
+        } else {
+          const shortSkyR = 1.8;
+          s01BeamRayPos[r6 + 3] = Ox + bUx * shortSkyR;
+          s01BeamRayPos[r6 + 4] = Oy + shortSkyR * s01TanEl[ei];
+          s01BeamRayPos[r6 + 5] = Oz + bUz * shortSkyR;
+        }
+      }
+      s01BeamRayGeo.attributes.position.needsUpdate = true;
+
+      // Update 3D obstacle-clipped trailing sweep curtain
+      for (let s = 0; s < S01_FAN_STEPS - 1; s++) {
+        const a0 = (beamAzIdx - s + S01_N_AZ) % S01_N_AZ;
+        const a1 = (beamAzIdx - s - 1 + S01_N_AZ) % S01_N_AZ;
+        const f9 = s * 9;
+        s01FanPos[f9]     = Ox; s01FanPos[f9 + 1] = Oy; s01FanPos[f9 + 2] = Oz;
+        s01FanPos[f9 + 3] = _s01FanEndX[a0]; s01FanPos[f9 + 4] = _s01FanEndY[a0]; s01FanPos[f9 + 5] = _s01FanEndZ[a0];
+        s01FanPos[f9 + 6] = _s01FanEndX[a1]; s01FanPos[f9 + 7] = _s01FanEndY[a1]; s01FanPos[f9 + 8] = _s01FanEndZ[a1];
+      }
+      s01FanGeo.attributes.position.needsUpdate = true;
+
+      s01PosAttr.needsUpdate = true;
+      s01ColAttr.needsUpdate = true;
+      s01AlphaAttr.needsUpdate = true;
+      s01BoostAttr.needsUpdate = true;
+    }
+
+    const _tmpLidarCol = new THREE.Color();
+
+    // Dynamic label anchor on Lead Car in LiDAR View
+    const lidarLeadGroup = new THREE.Group();
+    lidarLeadGroup.add(makeLabel('브레이크등 점등 여부 감지 불가 · 센서쪽 표면만 검출', 'rose', [0, 1.85, 1.3]));
+    s01LidarGroup.add(lidarLeadGroup);
 
     // Static educational callout labels in LiDAR View
-    s01LidarGroup.add(makeLabel('차선 위치 식별 가능 (높은 NIR Intensity) · 단, 황색/백색 색상 구분 불가', 'emerald', [-1.75, 0.65, 1.5]));
+    s01LidarGroup.add(makeLabel('차선 위치 식별 가능 (높은 NIR Intensity) · 단, 황색/백색 색상 구분 불가', 'emerald', [-1.65, 0.48, 5.4]));
     s01LidarGroup.add(makeLabel('재귀반사 표지판 (높은 Intensity · 세부 색상/인쇄 의미 손실)', 'emerald', [5.95, 3.85, -10.95]));
     s01LidarGroup.add(makeLabel('신호등 외형만 감지 · 적/녹 점등 발광 상태 감지 불가', 'rose', [0.2, 6.65, -22.5]));
 
     function updateLidarColormap(mode) {
       s01State.lidarColorMode = mode;
-      allLidarCloudEntries.forEach((entry) => {
-        const src = mode === 'intensity' ? (isLightTheme ? entry.intLightArr : entry.intArr) : entry.hgtArr;
-        const attr = entry.geo.getAttribute('color');
-        attr.array.set(src);
-        attr.needsUpdate = true;
-      });
+      updateSlide01LidarScan(_s01LastElapsed, _s01LastLeadZ, _s01LastFastZ, _s01LastOncZ, _s01LastPedX);
     }
+    updateSlide01LidarScan(0, -6.5, 1.0, -27.0, 4.35);
 
     /* --- 3C. Build CAMERA VIEW Frustum & Semantic Labels --- */
     const camFrustumHelperGroup = new THREE.Group();
@@ -3870,6 +4137,12 @@
       s01WorldMeshGroup.visible = isGT || isCam;
       egoCar.visible = !isCam; // Hide ego hood obstruction when sitting inside windshield camera
       s01SilhouetteGroup.visible = isRadar || isLidar;
+      [silLead, silFast, silOnc, silPed].forEach((s) => {
+        if (s && s.material) s.material.opacity = isLidar ? 0.14 : 0.35;
+      });
+      if (isLidar) {
+        updateSlide01LidarScan(_s01LastElapsed, _s01LastLeadZ, _s01LastFastZ, _s01LastOncZ, _s01LastPedX);
+      }
 
       s01SensorMountLabels.visible = isGT;
       setGroupLabelsVisible(s01SensorMountLabels, isGT);
@@ -6670,7 +6943,7 @@
     );
     ghostBox.position.set(4.2, -2.0, -3.2);
     s11MultiGroup.add(mpRay, ghostBox);
-    s11MultiGroup.add(makeLabel('MULTIPATH GHOST (가드레일 반사 허상)', 'rose', [4.2, -0.8, -3.2]));
+    s11MultiGroup.add(makeLabel('MULTIPATH GHOST (가드레일 반사 허상)', 'rose', [4.5, -2.95, -2.8]));
     group11.add(s11MultiGroup);
 
     const s11MutualGroup = new THREE.Group();
@@ -9286,13 +9559,13 @@
 
           if (inArch) {
             if (y < 104) {
-              // Bright Exterior Daylight Sky (linear RGB ~ [0.64, 0.79, 0.96])
+              // Bright Exterior Daylight Sky (rich blue sky [0.34, 0.62, 0.94] so white clouds stand out at γ=0.58..1.42!)
               const skyGrad = (104 - y) / 84;
-              r = 0.68 - skyGrad * 0.08;
-              g = 0.82 - skyGrad * 0.06;
-              b = 0.96;
+              r = 0.42 - skyGrad * 0.12;
+              g = 0.68 - skyGrad * 0.10;
+              b = 0.95;
 
-              // Fluffy White Clouds (linear RGB ~ [0.96, 0.98, 1.00])
+              // Fluffy White Clouds (linear RGB ~ [0.98, 0.99, 1.00])
               let cloudW = 0;
               for (const [px, py, prx, pry] of cloudPuffs) {
                 const d2 = Math.pow((x - px) / prx, 2) + Math.pow((y - py) / pry, 2);
@@ -9301,9 +9574,9 @@
                 }
               }
               if (cloudW > 0.02) {
-                const cw = THREE.MathUtils.clamp(cloudW * 1.28, 0, 1);
-                r = r * (1 - cw) + 0.975 * cw;
-                g = g * (1 - cw) + 0.985 * cw;
+                const cw = THREE.MathUtils.clamp(cloudW * 1.32, 0, 1);
+                r = r * (1 - cw) + 0.985 * cw;
+                g = g * (1 - cw) + 0.992 * cw;
                 b = b * (1 - cw) + 1.000 * cw;
               }
             } else if (y < 122) {
@@ -9595,15 +9868,17 @@
       // Right Main Viewport: HDR Tunnel Scene mapped through I_out = I_in^γ [232, 46, 376, 236]
       const tImg = s26TunnelWorkCtx.createImageData(S26_TW, S26_TH);
       const tDst = tImg.data;
-      // Realistic highlight compression knee when γ is pushed very low (< 0.48)
-      const highlightGain = g < 0.48 ? 1.0 + (0.48 - g) * 0.55 : 1.0;
+      // When γ is pushed too low (< 0.46), bright exterior sky clips/bleaches toward white, losing sky-cloud separation!
+      const highlightBleach = g < 0.46 ? (0.46 - g) * 2.4 : 0.0;
       for (let i = 0; i < S26_TW * S26_TH; i++) {
         const rL = s26HdrLinear[i * 3];
         const gL = s26HdrLinear[i * 3 + 1];
         const bL = s26HdrLinear[i * 3 + 2];
-        tDst[i * 4]     = Math.min(255, Math.round(255 * Math.pow(rL, g) * highlightGain));
-        tDst[i * 4 + 1] = Math.min(255, Math.round(255 * Math.pow(gL, g) * highlightGain));
-        tDst[i * 4 + 2] = Math.min(255, Math.round(255 * Math.pow(bL, g) * highlightGain));
+        const lum = 0.299 * rL + 0.587 * gL + 0.114 * bL;
+        const boost = lum > 0.30 ? 1.0 + highlightBleach * lum : 1.0;
+        tDst[i * 4]     = Math.min(255, Math.round(255 * Math.pow(rL, g) * boost));
+        tDst[i * 4 + 1] = Math.min(255, Math.round(255 * Math.pow(gL, g) * boost));
+        tDst[i * 4 + 2] = Math.min(255, Math.round(255 * Math.pow(bL, g) * boost));
         tDst[i * 4 + 3] = 255;
       }
       s26TunnelWorkCtx.putImageData(tImg, 0, 0);
@@ -10076,17 +10351,7 @@
     );
     s29EgoRadarMod.position.set(2.24, 0.62, 0);
     s29EgoActor.add(s29EgoRadarMod);
-
-    const s29EgoFwdArrow = new THREE.ArrowHelper(
-      new THREE.Vector3(1, 0, 0),
-      new THREE.Vector3(2.35, 0.92, 0),
-      1.75,
-      0x10b981,
-      0.44,
-      0.30
-    );
-    s29EgoActor.add(s29EgoFwdArrow);
-    s29EgoActor.add(makeLabel('자차 전진 (+v_ego) · 전방 Radar', 'emerald', [0.2, 2.35, 0]));
+    s29EgoActor.add(makeLabel('자차 (전방 Radar + LiDAR + Camera)', 'cyan', [0.0, 2.30, 0]));
 
     // Active Sensor Beams mounted on Ego Actor
     const s29RadarWaveGroup = new THREE.Group();
@@ -10177,7 +10442,7 @@
     );
     s29FusionCarBox.position.set(0, 0.88, 0);
     s29LeadActor.add(s29FusionCarBox);
-    const lblS29CarFusion = makeLabel('✓ Fusion Lock: 정지 차량 (R, v_r, 3D Box, 제동등)', 'emerald', [0.3, 2.38, 0]);
+    const lblS29CarFusion = makeLabel('✓ Fusion Lock: 정지 차량 (R, v_r, 3D Box, 제동등)', 'emerald', [1.1, 2.55, 0]);
     s29LeadActor.add(lblS29CarFusion);
 
     // Stationary Pedestrian (FIXED at x = 1.8, z = -2.75) + Relative Velocity Arrow (-X toward advancing Ego!)
@@ -10384,17 +10649,22 @@
       const lScore = !s29State.useLidar ? 0 : (e === 'fog' ? 26 : 97);
       const cScore = !s29State.useCamera ? 0 : (e === 'clear' ? 96 : e === 'fog' ? 22 : e === 'night' ? 20 : 38);
 
-      const lidarClearsGhost = s29State.useLidar && e !== 'fog';
-      const camClearsGhost = s29State.useCamera && e === 'clear';
-      const ghostRejected = !s29State.useRadar || lidarClearsGhost || camClearsGhost;
+      const rOk = s29State.useRadar;
+      const lOk = s29State.useLidar && e !== 'fog';
+      const cClear = s29State.useCamera && e === 'clear';
+      const cBack  = s29State.useCamera && e === 'backlight';
+
+      const lidarClearsGhost = lOk;
+      const camClearsGhost   = cClear;
+      const ghostRejected    = !s29State.useRadar || lidarClearsGhost || camClearsGhost;
 
       const rNote = !s29State.useRadar ? '센서 OFF'
         : e === 'fog' ? 'Rayleigh 투과! (가드레일 Ghost 동반)'
-        : '거리·시선속도(v_r) 확보 · Ghost 동반';
+        : '거리·시선속도(v_r) 검출 · Ghost 동반';
 
       const lNote = !s29State.useLidar ? '센서 OFF'
         : e === 'fog' ? '⚠ Mie 산란 감쇠 + 허공 가짜 에코!'
-        : '3D 형상 확보 + 가드레일 Ghost 기각!';
+        : '3D 형상 검출 + 가드레일 Ghost 기각!';
 
       const cNote = !s29State.useCamera ? '센서 OFF'
         : e === 'fog' ? '⚠ 가시광 산란 대비 붕괴 (시정 상실)'
@@ -10402,33 +10672,83 @@
         : e === 'backlight' ? '⚠ 역광 Saturation 위험 (HDR 필요)'
         : '신호등 초록불 + 가드레일 빈 공간 확인';
 
-      // Fusion outcome logic across ALL 4 environments
-      const geomOk = rScore >= 70 || lScore >= 70;
-      const pedOk = lScore >= 70 || cScore >= 70 || rScore >= 70;
-      const ghostUnverifiedHardFail = s29State.useRadar && !ghostRejected && e !== 'fog';
-      const semOk = cScore >= 35;
+      // Per-object independent detection status ('ok' = emerald green, 'degraded' = amber yellow, 'fail' = rose red)
+      let carState = 'fail', carLabel = '✗ 전방 정지 차량 미검출 (충돌 위험!)';
+      if (rOk || lOk) {
+        carState = 'ok';
+        if (rOk && lOk && cClear) carLabel = '✓ Fusion Lock: 정지 차량 (거리 + v_r + 3D + 제동등)';
+        else if (rOk && lOk)      carLabel = '✓ 정지 차량 3D 위치·상대속도 검출 완료 (Radar+LiDAR)';
+        else if (rOk && cClear)   carLabel = '✓ 정지 차량 검출 완료 (거리·v_r + 제동등)';
+        else if (lOk && cClear)   carLabel = '✓ 정지 차량 검출 완료 (정밀 3D + 제동등)';
+        else if (rOk)             carLabel = '✓ 정지 차량 거리·상대속도 검출 완료 (Radar)';
+        else                      carLabel = '✓ 정지 차량 정밀 3D 형상 검출 완료 (LiDAR)';
+      } else if (cClear) {
+        carState = 'degraded';
+        carLabel = '△ 정지 차량 2D 시각 인식 (정밀 거리·속도 미계측)';
+      } else if (cBack) {
+        carState = 'degraded';
+        carLabel = '⚠ 역광 포화로 차량 2D 인식 불안정 (거리 미계측)';
+      }
 
-      let fusionState = 'ok'; // 'ok' | 'degraded' | 'fail'
+      let pedState = 'fail', pedLabel = '✗ 고정 보행자 미검출 위험!';
+      if (lOk || rOk) {
+        pedState = 'ok';
+        pedLabel = lOk ? '✓ 고정 보행자 3D 검출 완료' : '✓ 고정 보행자 거리·속도 검출 완료 (Radar)';
+      } else if (cClear) {
+        pedState = 'degraded';
+        pedLabel = '△ 고정 보행자 2D 시각 인식 (거리 미계측)';
+      }
+
+      let tlState = 'fail', tlLabel = '✗ 신호등 점등 색상 식별 불가';
+      if (cClear) {
+        tlState = 'ok';
+        tlLabel = '✓ 신호등: 초록불 인식 완료 (Camera RGB)';
+      } else if (cBack) {
+        tlState = 'degraded';
+        tlLabel = '△ 역광 포화로 신호등 색상 인식 불안정';
+      }
+
+      const activeCount = (s29State.useRadar ? 1 : 0) + (s29State.useLidar ? 1 : 0) + (s29State.useCamera ? 1 : 0);
+
+      // Overall Fusion Judgment:
+      // 'fail' (Red) ONLY when real front obstacles (car or pedestrian) fail to be detected!
+      // 'ok' (Green) when 3D obstacles are tracked + Ghost is rejected + multi-sensor complementarity holds!
+      // 'degraded' (Amber) when obstacles ARE detected, but single-sensor limits / unrejected Ghost / missing traffic light exist.
+      let fusionState = 'ok';
       let fusionMsg = '✓ 상호보완 완결: 3D 위치 + 시선 속도(v_r) + 신호 의미 확보 & 가드레일 Multipath Ghost 기각!';
-      if (!s29State.useRadar && !s29State.useLidar && !s29State.useCamera) {
+      if (activeCount === 0) {
         fusionState = 'fail';
         fusionMsg = '✗ 모든 센서 OFF: 주행 인지 완전 불능';
-      } else if (!geomOk || !pedOk || ghostUnverifiedHardFail) {
+      } else if (carState === 'fail' || pedState === 'fail') {
         fusionState = 'fail';
-        if (e === 'fog' && !s29State.useRadar) fusionMsg = '✗ 안개 속 Radar 부재: 전방 차량·보행자 거리 및 속도 추적 상실!';
-        else if (e === 'night' && !s29State.useLidar && !s29State.useRadar) fusionMsg = '✗ 암흑 속 능동 센서 부재: 무조명 차량·보행자 미검출!';
-        else if (ghostUnverifiedHardFail) fusionMsg = '✗ 빈 공간 검증 센서 부재: 가드레일 반사 Radar Multipath Ghost 오검출 위험!';
-        else fusionMsg = '✗ 핵심 물리 정보 결손으로 안전 주행 불가!';
-      } else if (!semOk || !ghostRejected || (s29State.useRadar + s29State.useLidar + s29State.useCamera < 2)) {
+        if (e === 'fog' && !rOk) fusionMsg = '✗ 안개 속 Radar 부재: 전방 차량·보행자 거리 및 속도 추적 상실!';
+        else if (e === 'night' && !lOk && !rOk) fusionMsg = '✗ 암흑 속 능동 센서 부재: 무조명 차량·보행자 미검출!';
+        else fusionMsg = '✗ 역광·능동 센서 결손: 전방 장애물 3D 검출 실패로 안전 주행 불가!';
+      } else if (carState === 'degraded' || !ghostRejected || activeCount < 2 || (!cClear && !(rOk && lOk))) {
         fusionState = 'degraded';
-        fusionMsg = (e === 'fog' && s29State.useRadar)
-          ? '△ 안개 속 Radar가 실차량·보행자 추적을 유지하나, 시정 저하로 신호등 및 가드레일 Ghost 필터링 주의!'
-          : !semOk
-          ? '△ 충돌 회피 및 Ghost 기각은 유지되나 신호등·표지판 RGB 의미 정보 제한됨'
-          : '△ 단일 센서 의존 상태: 환경 급변 시 다중화 안전 여유 부족';
+        if (carState === 'degraded') {
+          fusionMsg = '△ Camera 단독 2D 인식: 시각 의미는 확보되나 정밀 3D 거리(R)와 상대속도(v_r) 직접 계측 불가';
+        } else if (!ghostRejected) {
+          fusionMsg = (e === 'fog')
+            ? '△ 안개 속 Radar가 실차량·보행자를 정상 검출하나, 시정 저하로 신호등 및 가드레일 Ghost 필터링 주의'
+            : '△ Radar 단독 검출: 전방 정지 차량·보행자는 정상 검출되나, 가드레일 Ghost 검증 및 신호등 색상 제한';
+        } else if (!cClear) {
+          fusionMsg = '△ 전방 차량·보행자 3D 검출 및 Ghost 기각은 완료되었으나, 신호등 RGB 색상 인식 제한';
+        } else {
+          fusionMsg = '△ 단일 센서 의존 상태: 현재 환경에서는 인식되나 악천후·역광 대비 다중화 여유 부족';
+        }
+      } else if (!cClear && rOk && lOk) {
+        fusionState = 'ok';
+        fusionMsg = '✓ 능동 Radar + LiDAR 융합: 악조건 속 정지 차량·보행자 3D 추적 및 Ghost 기각 완수! (신호등 RGB만 제한)';
       }
-      const fScore = fusionState === 'ok' ? 98 : fusionState === 'degraded' ? 68 : 22;
-      return { rScore, lScore, cScore, fScore, rNote, lNote, cNote, fusionState, fusionMsg, geomOk, pedOk, ghostRejected, lidarClearsGhost, camClearsGhost, semOk };
+
+      const fScore = fusionState === 'ok' ? (cClear ? 98 : 90) : fusionState === 'degraded' ? 68 : 22;
+      return {
+        rScore, lScore, cScore, fScore, rNote, lNote, cNote,
+        fusionState, fusionMsg,
+        carState, carLabel, pedState, pedLabel, tlState, tlLabel,
+        ghostRejected, lidarClearsGhost, camClearsGhost
+      };
     }
 
     function drawSlide29Board() {
@@ -10567,20 +10887,22 @@
               : '⚠ 빈 공간 검증 센서 부재 → Radar Multipath Ghost 오검출!');
       }
 
-      const boxCol = m.fusionState === 'ok' ? 0x34d399 : m.fusionState === 'degraded' ? 0xfbbf24 : 0xfb7185;
-      const boxCls = m.fusionState === 'ok' ? 'emerald' : m.fusionState === 'degraded' ? 'amber' : 'rose';
-      s29FusionCarMat.color.setHex(boxCol);
-      lblS29CarFusion.element.className = `label-3d ${boxCls}`;
-      lblS29CarFusion.element.innerHTML = m.geomOk
-        ? (m.semOk ? '✓ Fusion Lock: 정지 차량 (거리 + v_r + 3D + 제동등)' : '✓ 정지 차량 위치·상대속도 추적 유지')
-        : '✗ 전방 차량 위치·속도 추적 상실!';
+      const stateToHex = (st) => (st === 'ok' ? 0x34d399 : st === 'degraded' ? 0xfbbf24 : 0xfb7185);
+      const stateToCls = (st) => (st === 'ok' ? 'emerald' : st === 'degraded' ? 'amber' : 'rose');
 
-      s29PedBoxMat.color.setHex(m.pedOk ? 0x34d399 : 0xfb7185);
-      lblS29Ped.element.className = `label-3d ${m.pedOk ? 'emerald' : 'rose'}`;
-      lblS29Ped.element.innerHTML = m.pedOk ? '✓ 고정 보행자 검출 완료' : '✗ 보행자 미검출 위험!';
+      // Front Stationary Car box & label strictly reflect its own detection state!
+      s29FusionCarMat.color.setHex(stateToHex(m.carState));
+      lblS29CarFusion.element.className = `label-3d ${stateToCls(m.carState)}`;
+      lblS29CarFusion.element.innerHTML = m.carLabel;
 
-      lblS29Tl.element.className = `label-3d ${m.semOk ? 'amber' : 'rose'}`;
-      lblS29Tl.element.innerHTML = m.semOk ? '✓ 신호등: 초록불 인식 (Camera RGB)' : '⚠ 신호등 점등 색상 식별 불가';
+      // Stationary Pedestrian box & label strictly reflect its own detection state!
+      s29PedBoxMat.color.setHex(stateToHex(m.pedState));
+      lblS29Ped.element.className = `label-3d ${stateToCls(m.pedState)}`;
+      lblS29Ped.element.innerHTML = m.pedLabel;
+
+      // Traffic Light label strictly reflects its own RGB recognition state!
+      lblS29Tl.element.className = `label-3d ${stateToCls(m.tlState)}`;
+      lblS29Tl.element.innerHTML = m.tlLabel;
 
       updateSlide29RadialVectors();
       setGroupLabelsVisible(group29, currentSlideIdx === 28);
@@ -12553,14 +12875,12 @@
         fastCar.position.set(3.55, 0, fastZ);
         silFast.position.set(3.55, 0.75, fastZ);
         radarFastGroup.position.set(3.55, 0, fastZ);
-        lidarFastGroup.position.set(3.55, 0, fastZ);
 
         // Oncoming car continuously approaches (+Z toward Ego) -> v_r = -28.5 m/s (strong approaching)
         const oncZ = -36.0 + ((elapsed * 4.5) % 22);
         oncomingCar.position.set(-3.55, 0, oncZ);
         silOnc.position.set(-3.55, 0.75, oncZ);
         radarOncGroup.position.set(-3.55, 0, oncZ);
-        lidarOncGroup.position.set(-3.55, 0, oncZ);
 
         // Pedestrian walks steadily across crosswalk (-X direction) consistent with velocity arrow
         const pedX = 5.2 - ((elapsed * 0.95) % 4.4);
@@ -12568,7 +12888,6 @@
         silPed.position.set(pedX, 0.9, -18.8);
         radarPedGroup.position.set(pedX, 0, -18.8);
         radarPedGroup.userData.arrow.setDirection(_tmpPedDir.set(-1, 0, 0.16).normalize());
-        lidarPedGroup.position.set(pedX, 0, -18.8);
 
         // Radar expanding RF wave arcs
         if (s01RadarGroup.visible) {
@@ -12580,9 +12899,9 @@
           });
         }
 
-        // LiDAR rotating 360° scan beam
+        // LiDAR rotating 360° raycasted non-penetrating surface scan + persistence fade!
         if (s01LidarGroup.visible) {
-          lidarSweepMesh.rotation.y = elapsed * 2.8;
+          updateSlide01LidarScan(elapsed, leadZ, fastZ, oncZ, pedX);
         }
       }
 
