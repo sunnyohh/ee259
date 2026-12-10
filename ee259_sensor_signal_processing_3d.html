@@ -1544,12 +1544,40 @@
         grid-template-columns: 1fr;
       }
     }
+    #coming-soon-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      pointer-events: none;
+      background: rgba(7, 13, 28, 0.62);
+      color: #fff;
+      text-align: center;
+    }
+
+    #coming-soon-overlay[hidden] {
+      display: none;
+    }
+
+    .coming-soon-title {
+      font-size: clamp(2.75rem, 10vw, 9rem);
+      font-weight: 850;
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.64);
+    }
   </style>
 </head>
 <body>
   <!-- Three.js WebGL & CSS2D Containers -->
   <div id="canvas-container"></div>
   <div id="label-container"></div>
+
+  <div id="coming-soon-overlay" role="status" hidden>
+    <span class="coming-soon-title">Coming Soon!</span>
+  </div>
 
   <!-- Camera Sensor Frustum / POV HUD (#01 Camera View) -->
   <div id="camera-hud">
@@ -12703,6 +12731,8 @@
     function goToSlide(idx) {
       if (idx < 0 || idx >= SLIDES.length) return;
       currentSlideIdx = idx;
+      // Parts 2 and 3 include the wrap-up; keep their original navigation usable.
+      document.getElementById('coming-soon-overlay').hidden = Number(SLIDES[idx].id) < 12;
 
       ALL_SLIDE_GROUPS.forEach((grp, i) => {
         grp.visible = i === idx;
