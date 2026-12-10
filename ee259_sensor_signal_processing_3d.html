@@ -2114,7 +2114,7 @@
         subtitle: "대역폭, 동일 TX 반복 간격, 배열 간격에는 각각 다른 성능 절충이 있습니다.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "대역폭 · 거리 분해능과 IF 거리 한계", text: "램프 시간과 IF 상한을 고정하면 분해능 기준이 0.50 → 0.20 m로 좋아지지만, 이 시연의 IF 거리 한계는 250 → 100 m로 줄어듭니다. 실제 탐지 거리는 반사 세기와 SNR에도 좌우됩니다." },
-          { accent: 'accent-emerald', num: '02', heading: "TDM 송신 채널 수 · 같은 TX를 다시 보는 시간", text: "전체 chirp 시작 간격을 유지하고 TX 수를 늘리면 같은 TX의 관측 간격이 길어져 비모호 속도 범위가 줄어듭니다. 관측을 더 오래 모으면 속도 분해능이 좋아집니다." },
+          { accent: 'accent-emerald', num: '02', heading: "TDM TX 수 · 속도 범위와 각도 분해능", text: "chirp 시작 간격을 고정하면 TX 수가 많을수록 같은 TX를 다시 보기까지 오래 걸려 비모호 속도 범위가 줄어듭니다. RX 4개와 서로 겹치지 않는 균일 가상 배열을 가정하면, TX를 늘릴 때 배열이 넓어져 정면 부근 각도 분해능은 좋아집니다." },
           { accent: 'accent-amber', num: '03', heading: "소자 간격 · 분해능과 시야각", text: "같은 소자 수에서 간격을 넓히면 주엽은 좁아질 수 있지만 각도 모호성도 생깁니다. 화면의 각도 범위는 이상적 위상 기준으로, 실제 탐지 FOV와 다릅니다." }
         ],
         drawerHtml: `
@@ -2126,6 +2126,7 @@
           <div class="math-box">
             • <strong>Range</strong>: ΔR ≈ c/(2B_eff), R_IF,max ≈ c f_IF,max/(2b) (정지 표적 근사)<br/>
             • <strong>Velocity</strong>: |v_max| ≈ λ/(4T_sameTX), Δv ≈ λ/(2 M T_sameTX) (균일 간격의 동일 TX chirp M개)<br/>
+            • <strong>가상 배열 모델</strong>: RX 4개 고정, N<sub>v</sub> = 4 × N<sub>TX</sub>개의 가상 위치가 겹치지 않고 균일 간격 d로 배치된다고 가정합니다. 정면 부근 각도 분해능의 근삿값은 Δθ ≈ λ/(N<sub>v</sub>d) [rad]입니다.<br/>
             • <strong>TDM 예시(계산)</strong>: 77 GHz, chirp 시작 간격 40 µs → 1 TX는 40 µs, 3 TX 순환 송신은 동일 TX 기준 120 µs. 비모호 속도는 약 ±24.4 m/s와 ±8.1 m/s.<br/>
             • <strong>출처 주의</strong>: PDF p.65 Short의 62 m는 그 행의 b=15 MHz/µs, f_s=5 Ms/s와 p.55의 복소 IF 가정을 대입한 50 m와 불일치합니다. 이 시연의 계산에는 사용하지 않습니다.
           </div>
@@ -6818,11 +6819,16 @@
     const S10_IF_LIMIT_HZ = 50e6 / 3;
     const S10_CHIRP_PERIOD_S = 40e-6;
     const S10_LAMBDA_M = S10_C / 77e9;
+    const S10_RX_CHANNELS = 4;
+    const s10VirtualChannels = (ntx) => ntx * S10_RX_CHANNELS;
+    // Near-broadside resolution of a uniform, non-overlapping virtual array.
+    const s10AngleResolutionDeg = (ntx, dOverLambda) =>
+      (180 / Math.PI) / (s10VirtualChannels(ntx) * dOverLambda);
     const s10IfRangeMeters = (bwMHz) => Math.round(S10_C * S10_IF_LIMIT_HZ / (2 * (bwMHz * 1e6 / S10_RAMP_S)));
     const s10State = {
       preset: 'long', // 'long' | 'med' | 'short' | 'custom'
       bwMHz: 300,
-      ntx: 3,
+      ntx: 2,
       dOverLambda: 0.50
     };
 
@@ -6859,7 +6865,8 @@
       const rMaxMeters = s10IfRangeMeters(s10State.bwMHz);
       const sinMax = Math.min(1.0, 1 / (2 * s10State.dOverLambda));
       const fovDeg = Math.round(2 * Math.asin(sinMax) * 180 / Math.PI);
-      const dThetaDeg = (1 / (12 * s10State.dOverLambda) * 180 / Math.PI).toFixed(2);
+      const nVirtual = s10VirtualChannels(s10State.ntx);
+      const dThetaDeg = s10AngleResolutionDeg(s10State.ntx, s10State.dOverLambda).toFixed(2);
       const vMaxKmh = Math.round(3.6 * S10_LAMBDA_M / (4 * s10State.ntx * S10_CHIRP_PERIOD_S));
 
       const radVis = THREE.MathUtils.clamp((rMaxMeters / 250) * 16.5, 4.2, 18.5);
@@ -6897,10 +6904,11 @@
         ['Range Resolution (ΔR = c/2B)', `${dR.toFixed(2)} m`, '#34d399'],
         ['IF Range Limit (c f_IF,max / 2b)', `${rMaxMeters} m`, '#38bdf8'],
         ['TDM Max Velocity (|v_max| ∝ 1/N_TX)', `±${vMaxKmh} km/h (N_TX=${s10State.ntx})`, vMaxKmh < 60 ? '#fb7185' : '#fbbf24'],
+        ['Virtual Array (TX × 4 RX)', `${nVirtual} positions`, '#c4b5fd'],
         ['Unambiguous FOV & Δθ', `${fovDeg}° / Δθ ≈ ${dThetaDeg}°`, hasGrating ? '#fb7185' : '#34d399']
       ];
       rows.forEach(([k, v, col], idx) => {
-        const y = 82 + idx * 38;
+        const y = 78 + idx * 32;
         ctx.fillStyle = '#94a3b8'; ctx.font = '14px monospace'; ctx.fillText(k, 26, y);
         ctx.fillStyle = col; ctx.font = 'bold 15px monospace'; ctx.fillText(v, 310, y);
       });
@@ -12526,8 +12534,8 @@
             <span class="status-v">B = ${s10State.bwMHz} MHz · ΔR = ${dR} m · IF 거리 상한 ${s10IfRangeMeters(s10State.bwMHz)} m (합성 모델, 실측 탐지 거리 아님)</span>
           </div>
           <div class="status-cell">
-            <span class="status-k">TDM 속도 Tradeoff</span>
-            <span class="status-v ${s10State.ntx >= 8 ? 'warn' : 'good'}">N_TX = ${s10State.ntx} · 고정 chirp 반복 간격 40 µs에서 비모호 속도 상한은 1/N_TX에 비례</span>
+            <span class="status-k">TDM 속도 · 각도 Tradeoff</span>
+            <span class="status-v ${s10State.ntx >= 8 ? 'warn' : 'good'}">${s10State.ntx} TX × ${S10_RX_CHANNELS} RX = 가상 위치 ${s10VirtualChannels(s10State.ntx)}개 · 균일 간격, 중복 없음 가정</span>
           </div>
           <div class="status-cell">
             <span class="status-k">각도 · FOV Tradeoff</span>
