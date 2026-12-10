@@ -1760,7 +1760,7 @@
       {
         id: '01',
         badge: 'ACT 0 · SLIDE #01 / 11',
-        ref: 'ee259_00_introduction.pdf p.3, 6–9 · Lec 1',
+        ref: 'Introduction PDF p.3, 6–8, 13',
         title: '자율주행의 세 가지 눈: Radar · LiDAR · Camera',
         subtitle: '우리 비즈니스의 핵심 3대 센서를 Black Box가 아닌 물리 법칙부터 신호처리까지 관통하기',
         blocks: [
@@ -1780,7 +1780,7 @@
             accent: 'accent-emerald',
             num: '03 · ONE ROAD, THREE REALITIES',
             heading: '동일한 3D 도로 환경, 전혀 다른 세 가지 시선',
-            text: '하단 뷰 버튼을 눌러 같은 도로가 각 센서에 어떻게 보이는지 비교해보세요.',
+            text: '센싱은 주변 환경을 파악하는 매핑, 지도에서 내 위치를 찾는 위치 추정, 내 움직임을 추정하는 오도메트리의 기반입니다(Introduction PDF p.6). 오늘은 첫 질문에 초점을 맞춰 같은 도로에서 세 센서 출력을 비교합니다.',
             list: [
               '<strong>Radar + Tracking</strong>: 도플러는 레이더 시선 방향의 상대속도 <strong>v<sub>r</sub></strong>를 보여줍니다. 화살표는 여러 프레임을 추적했을 때 얻는 <strong>평면 이동 방향</strong>의 예시이며, 시선 방향과 같을 필요가 없습니다.',
               '<strong>LiDAR View</strong>: 수만 개 고밀도(dense) 3D <code class="term">point cloud</code>와 반사 <code class="term">intensity</code>로 아스팔트 위 차선·표지판 위치까지 구분하지만, <strong>황색/백색 차선 색상 차이</strong>나 <strong>신호등·브레이크등 점등 상태</strong>는 알 수 없습니다.',
@@ -1797,7 +1797,7 @@
           <div class="math-box">
             • <strong>Radar (77GHz Active mmWave)</strong><br/>
               측정: Round-trip ToF τ = 2R/c, Phase Δφ → Doppler f_d = -2v_r/λ<br/>
-              출력: 4D Sparse Point Cloud (R, v_r, θ, φ) + RCS σ<br/>
+              출력 예: 4D Sparse Point Cloud (R, v_r, θ, φ) + 반사 강도 (보정된 시스템은 RCS를 추정할 수 있음)<br/>
               데모: 고정 자차 기준 v_r = v<sub>rel</sub> · r̂ (도로 평면 근사, 접근 음수 · 이탈 양수). 화살표는 모델의 이동 벡터를 사용한 추적 결과 예시이며 실제 트래커는 실행하지 않습니다.<br/><br/>
             • <strong>LiDAR (905/1550nm Active NIR Laser)</strong><br/>
               측정: Narrow Gaussian Beam ToF τ = 2R/c + Return Intensity<br/>
@@ -1807,14 +1807,15 @@
               측정: Pixel Irradiance 적분 H = E · T (Photons → Charge)<br/>
               출력: Dense 2D RGB Array (u, v, R, G, B) — 3D Depth z 투영 소실
           </div>
+          <p class="story-text"><a href="./ee259_00_introduction.pdf#page=6" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=VvoKJ6xvssQ&amp;t=274s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '02',
         badge: 'ACT 0 · SLIDE #02 / 11',
-        ref: 'ee259_00_introduction.pdf p.4–5, 9–14 · Lec 1',
+        ref: 'Introduction PDF p.4–5, 10, 12–14',
         title: "왜 센서의 동작 원리까지 알아야 할까: Moravec's Paradox와 Black Box의 함정",
-        subtitle: '출력단 뒤의 AI만으로는 물리적 신호 손실과 왜곡을 복원할 수 없다',
+        subtitle: '같은 출력만으로 소실된 측정 정보를 유일하게 복원할 수 없다',
         blocks: [
           {
             accent: 'accent-amber',
@@ -1826,9 +1827,9 @@
             accent: 'accent-rose',
             num: '02 · THE BLACK BOX TRAP',
             heading: 'Drone vs Bat, 그리고 자율주행 실무의 3가지 벽',
-            text: '가공된 요약본만 소비하는 <code class="term">black box</code> 드론보다, 메아리 파형(<code class="term">raw signal</code>)의 물리 모델을 온전히 활용하는 박쥐가 숲속을 훨씬 정교하게 비행합니다.',
+            text: '가공된 요약본만 소비하는 <code class="term">black box</code> 드론보다, 메아리 파형(<code class="term">raw signal</code>)의 물리 모델을 온전히 활용하는 박쥐가 숲속을 비행하는 사례를 비교합니다. 강의의 질문은 센서 출력이 아니라 물리 모델과 관측을 어떻게 활용하느냐입니다.',
             list: [
-              '<strong>Camera 역광</strong>: 픽셀 <code class="term">saturation</code>으로 하얗게 날아간 앞차는 뒷단 AI로 복원 불가 → 노출·포화·<code class="term">tone mapping</code> 원리를 알아야 다중 노출 <code class="term">HDR</code> 설계 가능',
+              '<strong>Camera 역광</strong>: 8비트 흰색만으로 RAW 포화를 판단할 수 없습니다. 한 RAW 노출의 포화로 소실된 차이는 그 노출에서 복원할 수 없고, 다른 노출에 차이가 남으면 HDR에 쓸 수 있습니다.',
               '<strong>Radar 반사</strong>: 금속 가드레일 반사로 빈 차선에 생기는 <code class="term">multipath ghost</code> → 전파 경로와 배열 위상 신호처리를 알아야 억제 가능',
               '<strong>LiDAR 안개</strong>: 물방울 후방 산란으로 전방 허공에 생기는 <code class="term">Mie scattering</code> 가짜 벽 → 파장 산란 물리와 <code class="term">multi-echo</code> 검출 원리가 필수'
             ]
@@ -1846,7 +1847,7 @@
             <div class="story-heading">누가 더 뛰어난 센싱 하드웨어를 가졌고, 누가 자율비행을 더 잘하는가</div>
             <p class="story-text">
               • <strong>Drone (Black Box Approach)</strong>: 고해상도 센서들을 탑재했지만 전처리된 <code class="term">image</code>·<code class="term">point cloud</code>만 소비하며 미세 신호 정보를 버립니다.<br/>
-              • <strong>Bat (Physics-Informed Signal Model)</strong>: 초음파 원시 수신 파형(<code class="term">raw signal</code>)의 위상·스펙트럼·반사 특성을 뇌의 정교한 신호 모델과 결합해 정보 손실 없이 비행합니다.
+              • <strong>Bat (Physics-Informed Signal Model)</strong>: 초음파 원시 수신 파형(<code class="term">raw signal</code>)의 위상·스펙트럼·반사 특성을 뇌의 정교한 신호 모델과 결합해 비행에 필요한 단서를 얻습니다.
             </p>
           </div>
           <div class="story-block accent-violet">
@@ -1868,26 +1869,28 @@
               <div class="stack-node">Act / Control</div>
             </div>
           </div>
+          <p class="story-text">센서가 제공한 관측과 모델이 그 관측에서 추론한 의미는 구분하되, 실제 시스템의 경계는 고정되어 있지 않습니다 (Introduction p.13).</p>
+          <p class="story-text"><a href="./ee259_00_introduction.pdf#page=10" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=VvoKJ6xvssQ&amp;t=1050s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '03',
         badge: 'ACT 0 · SLIDE #03 / 11',
-        ref: 'ee259_00_introduction.pdf p.3, 6–8 · Radar/LiDAR/Cam 통합',
+        ref: 'Introduction PDF p.3, 6–8 · Radar PDF p.14–16',
         title: '전자기파 스펙트럼(EM Spectrum)과 물리 모델의 전환: Wave · Beam · Ray & Photon',
-        subtitle: '파장(λ)이 mm → µm → nm로 짧아질 때 지배적인 물리 법칙과 검출 메커니즘 자체가 전환된다',
+        subtitle: '동일한 전자기파라도 파장과 구조물 크기의 비에 따라 적합한 근사와 수신 방식이 달라진다',
         blocks: [
           {
             accent: 'accent-cyan',
             num: '01 · RADAR (λ ≈ 3.9 mm · 77 GHz · ACTIVE)',
             heading: 'EM Wave (맥스웰 파동) 영역 + 안테나 전자기 유도',
-            text: '파장이 안테나 크기와 비슷한 <code class="term">mm</code> 단위이므로 회절·간섭·<code class="term">phase</code>가 지배적입니다. 안개 입자(10~50µm)보다 수백 배 길어 그대로 투과(<code class="term">Rayleigh scattering</code>)하며, 안테나 전자가 전자기장 진동(진폭·위상)을 고전 전자기학적으로 직접 수신합니다. 빔이 넓게 퍼지므로 <code class="term">MIMO virtual array</code>와 <code class="term">FFT</code>로 각도를 계산합니다.'
+            text: '파장이 안테나 크기와 비슷한 <code class="term">mm</code> 단위이므로 회절·간섭·<code class="term">phase</code>가 지배적입니다. 안개 입자(예: 10~50µm)보다 파장이 훨씬 길어 Rayleigh 영역에 있고 광학 센서보다 통상 안개 감쇠가 작으며, 안테나 전자가 전자기장 진동(진폭·위상)을 고전 전자기학적으로 직접 수신합니다. 빔이 넓게 퍼지므로 <code class="term">MIMO virtual array</code>와 <code class="term">FFT</code>로 각도를 계산합니다.'
           },
           {
             accent: 'accent-emerald',
             num: '02 · LIDAR (λ ≈ 905–1550 nm · 수백 THz · ACTIVE)',
             heading: 'Gaussian Beam + Photon (파동 광학 + 양자 광검출)',
-            text: '파장이 Radar보다 약 <strong>2,500배 짧아져</strong> 작은 <code class="term">collimating lens</code>만으로 바늘처럼 좁은 <code class="term">Gaussian beam</code>을 만들어 초고해상도를 얻지만 안개 입자와 크기가 비슷해 <code class="term">Mie scattering</code>에 민감합니다. 수백 THz 진동은 회로가 직접 못 따라가므로 반도체 <code class="term">photodiode</code>의 내부 광전효과(<code class="term">photon</code>, E_p = hf)로 검출합니다.'
+            text: '파장이 Radar보다 약 <strong>2,500배 짧아져</strong> 작은 <code class="term">collimating lens</code>만으로 바늘처럼 좁은 <code class="term">Gaussian beam</code>을 만들어 초고해상도를 얻지만 안개 입자 지름이 파장보다 커 <code class="term">Mie scattering</code>에 의한 감쇠와 후방 산란이 생길 수 있습니다. 수백 THz 진동은 회로가 직접 못 따라가므로 반도체 <code class="term">photodiode</code>의 내부 광전효과(<code class="term">photon</code>, E_p = hf)로 검출합니다.'
           },
           {
             accent: 'accent-amber',
@@ -1905,7 +1908,7 @@
           <div class="math-box">
             1) <strong>산란 영역 (입자 직경 D_fog ≈ 10–50 µm 기준)</strong><br/>
                • D ≪ λ (Radar, λ ≈ 3,900 µm): Rayleigh scattering → 투과 우수<br/>
-               • D ~ λ (LiDAR, λ ≈ 0.9–1.55 µm): Mie scattering → 강한 산란·감쇠<br/><br/>
+               • D &gt; λ (LiDAR, λ ≈ 0.9–1.55 µm): Rayleigh 근사 불가, Mie scattering → 강한 산란·감쇠<br/><br/>
             2) <strong>광학 근사 조건 (부품 구경 D_lens ≈ 수 mm–cm)</strong><br/>
                • λ ~ D_ant: Full EM Wave diffraction / beamforming (Radar)<br/>
                • Paraxial coherent wave: Gaussian Beam q-parameter (LiDAR)<br/>
@@ -1914,12 +1917,13 @@
                • 77 GHz: 도선 내 고전 전자기 유도 → E(t) 진폭 + 위상(phase) 직접 측정<br/>
                • 200–750 THz: 반도체 Bandgap(ΔE ≤ hf) 내부 광전효과 → Photon 흡수 전류 I_p = R·P (Coherent LiDAR만 LO 간섭으로 위상 복원)
           </div>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=14" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=zfrudmIQvik&amp;t=1556s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '04',
         badge: 'ACT 1 · STAGE 1 PHYSICS · #04 / 11',
-        ref: 'ee259_04_radar.pdf p.3–17, 21–24, 35–37, 48–49 · Lec 10–12',
+        ref: 'Radar PDF p.7–17, 21–24, 35–37, 48–49',
         title: 'RF 전자기파 전파 · 산란(RCS) · Doppler 물리와 77GHz 대역',
         subtitle: '[Stage 1 · 물리 법칙] 공간으로 퍼지는 전자기파에 거리·속도·반사 정보가 담기는 원리',
         blocks: [
@@ -1927,7 +1931,7 @@
             accent: 'accent-cyan',
             num: '01 · EM RADIATION & FAR-FIELD',
             heading: '시변 전류 방사와 Near-Field → Far-Field 평면파 전이',
-            text: '도선 내 시변 전류 밀도 <strong>J(r, t)</strong>가 수직으로 진동하는 <strong>E</strong>·<strong>H</strong> 전자기파(<code class="term">Poynting vector</code> S_av)를 방사합니다. 경계 거리 <strong>2D²/λ</strong> 바깥인 <code class="term">far-field</code>에서는 구면파가 국소 평면파(η ≈ 377 Ω)로 근사되며 모든 차량용 타겟이 이 영역에 놓입니다.'
+            text: '도선 내 시변 전류 밀도 <strong>J(r, t)</strong>가 수직으로 진동하는 <strong>E</strong>·<strong>H</strong> 전자기파(<code class="term">Poynting vector</code> S_av)를 방사합니다. 경계 거리 <strong>2D²/λ</strong> 바깥인 <code class="term">far-field</code>에서는 구면파가 국소 평면파(η ≈ 377 Ω)로 근사되며 가까운 표적이나 큰 배열에서는 이 근사의 적용 여부를 확인해야 합니다.'
           },
           {
             accent: 'accent-violet',
@@ -1939,7 +1943,7 @@
             accent: 'accent-emerald',
             num: '03 · 1/R⁴ ATTENUATION & 76–81 GHz WINDOW',
             heading: '왕복 1/R⁴ 확산 감쇠와 77GHz(W-band) 대기 투과 창',
-            text: '갈 때 <strong>1/R²</strong> 확산 후 타겟 <code class="term">RCS</code>(σ)만큼 재산란되고 올 때 다시 <strong>1/R²</strong> 확산되어 전력은 <strong>1/R⁴</strong>에 반비례합니다. 수증기·산소(60GHz 피크) 흡수를 피한 <code class="term">76–81GHz</code>(λ ≈ 3.9mm)는 안개 투과성과 <strong>4~5GHz 광대역·55dBm 출력</strong>을 동시에 제공합니다.'
+            text: '원거리장에서 고정 RCS·방향의 점 표적을 가정하면 왕복으로 각각 <strong>1/R²</strong>씩 퍼져 수신 전력은 <strong>1/R⁴</strong>에 비례합니다. 수증기·산소(60GHz 피크) 흡수를 피한 <code class="term">76–81GHz</code>(λ ≈ 3.9mm)는 안개 투과성과 <strong>4~5GHz 광대역</strong>을 활용할 수 있습니다.'
           }
         ],
         drawerHtml: `
@@ -1954,12 +1958,13 @@
             • <strong>Wave &amp; Far-Field</strong>: ∇²A + ‖k‖²A = -μJ,  ‖r‖ &gt; 2D²/λ → ‖E_ff‖/‖H_ff‖ = η ≈ 377 Ω<br/>
             • <strong>Two-Way Scattering</strong>: W_i = P_TX G / (4πR²) → P_s = W_i σ → W_r = P_s / (4πR²) ∝ 1/R⁴
           </div>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=48" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=zfrudmIQvik&amp;t=28s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '05',
         badge: 'ACT 1 · STAGE 2 HARDWARE ① · #05 / 11',
-        ref: 'ee259_04_radar.pdf p.18–20, 25–38, 43 · Lec 11',
+        ref: 'Radar PDF p.19–33, 35–38',
         title: '77GHz Microstrip Patch Antenna 소자와 Radar Range Equation',
         subtitle: '[Stage 2 · 하드웨어 및 검출 소자 ①] 전파와 회로 전류를 변환하는 안테나 소자와 링크 버짓',
         blocks: [
@@ -1967,7 +1972,7 @@
             accent: 'accent-cyan',
             num: '01 · TRANSDUCER: MICROSTRIP PATCH ANTENNA',
             heading: 'PCB 위에 집적되는 77GHz Microstrip Patch 배열',
-            text: '안테나는 회로 전류와 공간 RF 파동을 양방향 변환하는 핵심 <code class="term">Transducer</code>입니다. 77GHz(λ ≈ 3.9mm)에서는 유전체 PCB(예: Rogers 3003) 위 구리 패치 크기가 수 mm에 불과해, 24GHz 대비 <strong>동일 해상도 기준 개구면 면적이 1/9로 소형화</strong>됩니다. 화면의 4×4 배열은 <strong>패치 16개가 급전 포트 하나를 공유하는 송신 안테나 개념도</strong>입니다. 별도 RX는 그리지 않았으며, 패치 개수는 #06의 TX/RX 채널 수와 다릅니다.'
+            text: '안테나는 회로 전류와 공간 RF 파동을 양방향 변환하는 핵심 <code class="term">Transducer</code>입니다. 77GHz(λ ≈ 3.9mm)에서는 유전체 PCB(예: Rogers 3003) 위 구리 패치 크기가 수 mm에 불과해, 24GHz 대비 <strong>비슷한 각도 분해능을 더 작은 개구면으로 얻을 수 있습니다</strong>. 화면의 4×4 배열은 <strong>패치 16개가 급전 포트 하나를 공유하는 송신 안테나 개념도</strong>입니다. 별도 RX는 그리지 않았으며, 패치 개수는 #06의 TX/RX 채널 수와 다릅니다.'
           },
           {
             accent: 'accent-emerald',
@@ -1997,12 +2002,13 @@
               R_max = [ (P_TX G² λ² σ L) / ((4π)³ P_RX,min) ]^{1/4}<br/>
               → P_TX 2배 증가 시 2^{1/4} ≈ 1.189 (+18.9% 사거리 증가)
           </div>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=20" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=56MwUp5FnUo&amp;t=2026s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '06',
         badge: 'ACT 1 · STAGE 2 HARDWARE ② · #06 / 11',
-        ref: 'ee259_04_radar.pdf p.39–45, 47, 68 · Lec 10, 12',
+        ref: 'Radar PDF p.40–45, 47, 50–52, 68–73',
         title: 'RF 트랜시버 회로 체인과 파형 하드웨어 (Pulse · FMCW · PMCW)',
         subtitle: '[Stage 2 · 하드웨어 및 검출 소자 ②] 초고주파 에코를 아날로그 프론트엔드와 ADC로 담아내는 구조',
         blocks: [
@@ -2022,7 +2028,7 @@
             accent: 'accent-violet',
             num: '03 · PULSE VS PMCW DIGITAL TRANSCEIVER',
             heading: '초기 Pulse 구조와 디지털 코드 기반 PMCW 하드웨어',
-            text: '<code class="term">Pulse</code> 방식은 높은 첨두 전력이 필요해 차량용에서 퇴조했으며, 차세대 <code class="term">PMCW</code>는 고정 <code class="term">LO</code>에 <code class="term">BPSK</code> 디지털 코드(MLS·Gold code)를 실어 보내고 코드 칩 속도 전체를 감당하는 <strong>초고속 광대역 ADC</strong>로 직결해 완전 디지털 상관 처리를 수행합니다.'
+            text: '<code class="term">Pulse</code> 방식은 높은 첨두 전력이 필요해 차량용에서 퇴조했으며, 차세대 <code class="term">PMCW</code>는 고정 <code class="term">LO</code>에 <code class="term">BPSK</code> 디지털 코드(MLS·Gold code)를 실어 보내고 코드 대역폭에 맞는 <strong>ADC</strong>로 샘플링한 뒤 디지털 상관 처리를 수행합니다.'
           }
         ],
         drawerHtml: `
@@ -2034,15 +2040,16 @@
           <div class="math-box">
             • <strong>Typical SoA MIMO FMCW Specs (p.44)</strong>:<br/>
               Max Range ~400m (Res 10–50cm), FOV 150°×50° (Res 0.5–1°), Vel ±145km/h, Rate 10–50Hz, Power 20–30W<br/><br/>
-            • <strong>FMCW Mixer Output</strong>: s_IF(t) = μ s_r*(t) s_t(t) → IF BW ≈ 수~수십 MHz (Low-rate ADC)<br/>
-            • <strong>PMCW Mixer Output</strong>: s_IF(t) = μ s_r(t) e^{-j2πf_c t} = μ̃ α s(t - τ) e^{j2πf_d t} → Full chip rate f_code 수백 MHz~GHz (10–100× High-rate ADC)
+            • <strong>FMCW Mixer · Radar PDF p.51–52</strong>: TX × conj(RX), 이탈 양의 v_r → f_d = −2v_r/λ, f_b ≈ bτ − f_d. 정지 시 f_b = bτ이며, 이동 표적에서는 거리와 도플러 항이 결합합니다.<br/>
+            • <strong>PMCW Mixer Output</strong>: s_IF(t) = μ s_r(t) e^{-j2πf_c t} = μ̃ α s(t - τ) e^{j2πf_d t} → Full chip rate f_code 수백 MHz~GHz (강의 p.83의 예시 비교에서 10–100×)
           </div>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=50" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=56MwUp5FnUo&amp;t=2691s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '07',
         badge: 'ACT 1 · STAGE 3 DSP ① · #07 / 11',
-        ref: 'ee259_04_radar.pdf p.50–62, 69–80 · Lec 12',
+        ref: 'Radar PDF p.50–64, 69–81',
         title: 'DSP 파이프라인 ① 거리·속도 추정: FMCW 2D Range-Doppler FFT',
         subtitle: '[Stage 3 · 신호처리 ①] 교육용 모식도 · 실제 ADC 샘플을 FFT한 결과가 아닙니다',
         blocks: [
@@ -2078,12 +2085,14 @@
             • <strong>Range Estimate</strong>: R̂_i = (k̂_i f_s c) / (2 N b)<br/>
             • <strong>Velocity Estimate</strong>: v̂_ri = (λ l̂_i) / (2 M T) = (λ l̂_i) / (2 T_F) (TX × conj(RX), 이탈 v_r &gt; 0)
           </div>
+          <p class="story-text">실제 처리에서는 FFT 복소값을 유지합니다. 범위 예시: bτ≈4 MHz, 이탈 45 m/s에서 f_d≈−23.1 kHz. 이 부호 규약으로 도플러를 무시하면 거리는 약 +0.12 m 치우칩니다 (p.52 조건).</p>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=61" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=2JYMXDoHiDY&amp;t=2391s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '08',
         badge: 'ACT 1 · STAGE 3 DSP ② · #08 / 11',
-        ref: 'ee259_04_radar.pdf p.84–90 · Lec 13',
+        ref: 'Radar PDF p.85–90',
         title: 'DSP 파이프라인 ② 적응형 표적 검출: Fixed Threshold vs CFAR',
         subtitle: '[Stage 3 · 신호처리 ②] 합성 격자 예제 · 임계값 비교이며 실측 성능이나 오경보율 평가가 아닙니다',
         blocks: [
@@ -2103,14 +2112,14 @@
             accent: 'accent-amber',
             num: '03 · GUARD CELLS & TRAINING CELLS',
             heading: '타겟 에너지의 자기 마스킹(Self-Masking)을 막는 Guard Ring',
-            text: '<code class="term">CUT</code> 바로 옆에는 완충 구간인 <code class="term">Guard Cells</code>(n_G)를 두어 타겟 피크 자체의 퍼진 에너지가 잡음 평균을 높여버리는 현상을 차단하고, 그 바깥 <code class="term">Training Cells</code>(n_T)만으로 순수 배경 잡음을 추정합니다.'
+            text: '<code class="term">CUT</code> 바로 옆에는 완충 구간인 <code class="term">Guard Cells</code>(n_G)를 두어 타겟 피크 자체의 퍼진 에너지가 잡음 평균을 높여버리는 현상을 줄이고, 그 바깥 <code class="term">Training Cells</code>(n_T)로 국소 배경을 추정합니다.'
           }
         ],
         drawerHtml: `
           <div class="story-block accent-emerald">
             <div class="story-num">2D CA-CFAR FORMULATION (EE259 RADAR P.86–90)</div>
             <div class="story-heading">Cell-Averaging CFAR 임계값 수식</div>
-            <p class="story-text">아래는 전력 기반 CA-CFAR의 일반식입니다. 화면은 전력을 흉내 낸 합성 격자 점수에 같은 임계값 구조를 적용한 예제입니다.</p>
+            <p class="story-text">강의노트 Radar p.90은 크기 |S_IF|를 사용합니다. 아래는 전력 |S_IF|²을 쓰는 구현 예이며 α는 검출량과 가정에 맞게 별도로 정합니다. 화면은 합성 점수 예시입니다.</p>
           </div>
           <div class="math-box">
             • <strong>Detection Rule</strong>: Z[l,n] = |S_IF[l,n]|², 검출 조건 Z[l,n] &gt; P_CFAR[l,n]<br/>
@@ -2119,14 +2128,15 @@
             • <strong>2D CFAR Threshold</strong>:<br/>
               P_CFAR[l, n] = [ α / ((2(n_G + n_T) + 1)² - (2n_G + 1)²) ] × Σ_{[l,n] ∈ Training} Z[l,n]
           </div>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=85" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=RajTLcrJDOo&amp;t=883s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '09',
         badge: 'ACT 1 · STAGE 3 DSP ③ · #09 / 11',
-        ref: 'ee259_04_radar.pdf p.91–110, 113–134 · Lec 13, 14',
+        ref: 'Radar PDF p.92–110, 113–135',
         title: 'DSP 파이프라인 ③ MIMO 신호 분리, Virtual Array, 3D Radar Data Cube',
-        subtitle: '[Stage 3 · 신호처리 ③] 소수 물리 안테나로 대구경 가상 배열을 합성해 4D Point Cloud를 완성하는 과정',
+        subtitle: '[Stage 3 · 신호처리 ③] 교육용 모식도 · 그래프는 실제 Angle-FFT·MUSIC·TDM 보정 결과가 아닙니다',
         blocks: [
           {
             accent: 'accent-cyan',
@@ -2138,7 +2148,7 @@
             accent: 'accent-violet',
             num: '02 · MIMO VIRTUAL ARRAY (N_TX + N_RX → N_TX × N_RX)',
             heading: '물리 안테나 3+4=7개로 12개 가상 수신 배열을 합성하는 원리',
-            text: '송수신 쌍의 경로 위상차는 위치 벡터 합 <strong>r̃_RX = r_TX + r_RX</strong>에만 의존합니다. 따라서 <strong>N_TX + N_RX</strong>개 소자만으로 <strong>P = N_TX · N_RX</strong>개 <code class="term">MIMO virtual array</code>를 구성해 가동부 없이 전자식 <code class="term">DBF</code>로 방위각·고도각을 추정합니다.'
+            text: '원거리장에서는 송수신 쌍의 공간 위상을 위치 벡터 합 <strong>r̃_RX = r_TX + r_RX</strong>으로 나타냅니다. <strong>N_TX · N_RX</strong>는 채널 조합 수이며, 배치에 따라 가상 위치가 겹칠 수 있습니다. 아래 1D 배열은 방위각 예시이고, 고도각까지 추정하려면 두 축의 배열 정보가 필요합니다.'
           },
           {
             accent: 'accent-emerald',
@@ -2151,7 +2161,7 @@
           <div class="story-block accent-violet">
             <div class="story-num">VIRTUAL ARRAY & TDM PHASE COMPENSATION (EE259 P.101–133)</div>
             <div class="story-heading">가상 배열 합성, TDM 위상 보정, Hadamard CDM 복원 수식</div>
-            <p class="story-text">Range, Velocity에 이어 DOA 추정 역시 공간 주파수 f_θ = sin(θ)/λ에 대한 스펙트럼 추정 문제로 귀결됩니다.</p>
+            <p class="story-text">동일한 거리·속도 셀이라도 배열의 각도 분해능을 넘는 두 표적은 DOA 스펙트럼의 별도 피크로 분리할 수 있습니다 (Radar PDF p.108).</p>
           </div>
           <div class="math-box">
             • <strong>Virtual Element Position</strong>: r̃'_RX,p = r'_RX,q + r'_TX,k  (1 ≤ p ≤ N_TX·N_RX)<br/>
@@ -2160,12 +2170,14 @@
             • <strong>Slow-time Hadamard CDM Demux</strong>: H · (H^T s_IF) = s_IF  (H H^T = I)<br/>
             • <strong>1D/2D DBF DOA Estimate</strong>: θ̂_i = -arcsin( q̂_i λ / (P d) )
           </div>
+          <p class="story-text">TDM은 송신 시각으로, FDM은 주파수로, CDM은 코드로 TX를 구분합니다. TDM 이동 위상 보정은 DOA 오류를 줄이는 단계이며 Doppler alias를 푸는 단계와는 다릅니다. 일부 2D 배열에서만 두 각을 분리합니다.</p>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=101" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=RajTLcrJDOo&amp;t=2893s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '10',
         badge: 'ACT 1 · STAGE 4 TRADEOFFS · #10 / 11',
-        ref: 'ee259_04_radar.pdf p.55, 63–66, 81–83, 111–112, 123, 135 · Lec 12–14',
+        ref: 'Radar PDF p.55, 63–66, 73, 81–83, 111–112, 123',
         title: 'Radar 시스템 성능 Tradeoff 종합 설계 (거리 · 속도 · 각도/FOV · 파형)',
         subtitle: '[Stage 4 · 한계 및 Tradeoff ①] 왜 사거리·해상도·최대 속도·시야각을 동시에 극대화할 수 없는가',
         blocks: [
@@ -2173,7 +2185,7 @@
             accent: 'accent-cyan',
             num: '01 · RANGE & VELOCITY TRADEOFFS',
             heading: 'ΔR vs R_max, 그리고 TDM 안테나 수가 깎아먹는 최대 속도 |v_r,max|',
-            text: '고정 ADC 속도(f_s)에서 해상도를 높이려 기울기 <strong>b</strong>를 키우면 <strong>ΔR = c/2B</strong>는 좋아지지만 <strong>R_max = f_s c / 2b</strong>가 줄어듭니다. 또한 <code class="term">TDM-MIMO</code>에서 각도 해상도를 위해 <strong>N_TX</strong>를 늘리면 최대 속도 <strong>|v_r,max| = λ / (4 N_TX T_eff)</strong>가 1/N_TX로 급감합니다.'
+            text: '램프 시간과 유효 IF 상한을 고정하고 B를 키우면 <strong>ΔR ≈ c/(2B)</strong>은 작아지고 기울기 b가 커져, 정지 표적의 <strong>R_IF,max ≈ c f_IF,max/(2b)</strong>가 줄어듭니다. 또한 <code class="term">TDM-MIMO</code>에서 각도 해상도를 위해 <strong>N_TX</strong>를 늘리면 최대 속도 <strong>|v_r,max| = λ / (4 N_TX T_eff)</strong>가 1/N_TX로 급감합니다.'
           },
           {
             accent: 'accent-amber',
@@ -2184,30 +2196,31 @@
           {
             accent: 'accent-emerald',
             num: '03 · PRACTICAL PRESETS & FMCW VS PMCW',
-            heading: '상용 77GHz 단/중/장거리 모드 타협점과 아키텍처 선택',
-            text: '화면은 <strong>chirp ramp 30 µs, 유효 IF 상한 약 16.67 MHz</strong>를 고정해 대역폭만 비교하는 교육용 계산입니다. 300 MHz와 750 MHz의 모델상 IF 거리 상한은 각각 250 m, 100 m이며, 아래 강의 참고표의 62 m는 별도 하드웨어 설정입니다. <code class="term">PMCW</code>는 간섭에 강하나 10~100배 빠른 ADC 전력/비용 부담이 따릅니다.'
+            heading: '대역폭만 바꾸는 교육용 비교와 실제 설계의 차이',
+            text: '화면은 <strong>chirp ramp 30 µs, 유효 IF 상한 약 16.67 MHz</strong>를 고정해 대역폭만 비교하는 교육용 계산입니다. 300 MHz와 750 MHz의 모델상 IF 거리 상한은 각각 250 m, 100 m입니다. 실제 탐지 사거리는 SNR과 표적 조건에도 제한됩니다. <code class="term">PMCW</code>는 코드·처리로 간섭을 완화할 수 있지만 ADC/DSP 부담은 파형과 샘플링 설계에 따라 달라집니다.'
           }
         ],
         drawerHtml: `
           <div class="story-block accent-amber">
-            <div class="story-num">77GHz COMMERCIAL CONFIGURATIONS (EE259 RADAR P.65, 82, 135)</div>
-            <div class="story-heading">SISO/MIMO FMCW 주행 시나리오별 실제 설계 파라미터</div>
-            <p class="story-text">강의 참고 설정표입니다. 아래 설정은 모드마다 ramp 시간과 샘플링 조건을 함께 바꾸므로, 이를 고정하는 화면의 교육용 모델과 수치가 다릅니다.</p>
+            <div class="story-num">FMCW DESIGN TRADEOFFS · RADAR PDF P.55, 63–66</div>
+            <div class="story-heading">램프 시간, 동일 TX 반복 간격, 그리고 실제 탐지 거리</div>
+            <p class="story-text">ADC가 관측한 유효 스윕 대역폭이 거리 분해능을 정합니다. 탐지 거리는 IF 거리 한계와 표적 RCS·SNR에 따른 링크 버짓 한계 중 짧은 쪽을 넘을 수 없습니다.</p>
           </div>
           <div class="math-box">
-            • <strong>Long Range</strong>: b=10 MHz/µs, T=30µs, B=300MHz, f_s=16.7Ms/s → <strong>R_max=250m, ΔR=0.50m, ±92km/h</strong><br/>
-            • <strong>Medium Range</strong>: b=12 MHz/µs, T=45µs, B=540MHz, f_s=11.1Ms/s → <strong>R_max=138m, ΔR=0.28m, ±64km/h</strong><br/>
-            • <strong>Short Range</strong>: b=15 MHz/µs, T=50µs, B=750MHz, f_s=5.0Ms/s → <strong>R_max=62m, ΔR=0.20m, ±56km/h</strong><br/><br/>
-            • <strong>MIMO Orthogonality Tradeoff</strong>:<br/>
-              TDM (HW 저 / DSP 저 / 낮은 v_max) · FDM (HW 고 / 속도 손실 없음) · Fast-CDM (PMCW 적합 / 간섭 강인)
+            • <strong>Range</strong>: ΔR ≈ c/(2B_eff), R_IF,max ≈ c f_IF,max/(2b) (정지 표적 근사)<br/>
+            • <strong>Velocity</strong>: |v_max| ≈ λ/(4T_sameTX), Δv ≈ λ/(2 M T_sameTX) (균일 간격의 동일 TX chirp M개)<br/>
+            • <strong>TDM 예시(계산)</strong>: 77 GHz, chirp 시작 간격 40 µs → 1 TX는 40 µs, 3 TX 순환 송신은 동일 TX 기준 120 µs. 비모호 속도는 약 ±24.4 m/s와 ±8.1 m/s.<br/>
+            • <strong>출처 주의</strong>: PDF p.65 Short의 62 m는 그 행의 b=15 MHz/µs, f_s=5 Ms/s와 p.55의 복소 IF 가정을 대입한 50 m와 불일치합니다. 이 시연의 계산에는 사용하지 않습니다.
           </div>
+          <p class="story-text">별도 주제: PMCW는 chirp beat 대신 송신 코드와 지연 상관으로 거리를 추정합니다. 주기 코드 길이는 비모호 지연 한계, 칩 길이는 이상적 거리 분해능에 영향을 줍니다 (p.73). ADC 요구는 구현과 비교 조건에 따라 달라집니다 (p.83).</p>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=63" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=2JYMXDoHiDY&amp;t=932s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '11',
         badge: 'ACT 1 · STAGE 4 CHALLENGES · #11 / 11',
-        ref: 'ee259_04_radar.pdf p.136–142 · Lec 14',
-        title: '현실 도로의 물리적 한계(Multipath · Interference · Spillover)와 4D 진화',
+        ref: 'Radar PDF p.137–142',
+        title: '현실 도로의 물리적 한계(Multipath · Interference · Spillover)와 완화 방향',
         subtitle: '[Stage 4 · 한계 및 Tradeoff ②] 실제 주행 환경을 교란하는 3대 물리 현상과 차세대 4D Imaging Radar',
         blocks: [
           {
@@ -2220,13 +2233,13 @@
             accent: 'accent-amber',
             num: '02 · TX-TO-RX SPILLOVER & SYSTEM NOISE',
             heading: '송수신 직접 누설(Spillover), 위상 잡음, 지면 Clutter',
-            text: '기판 내 송신 신호가 수신단으로 직접 유입되는 <code class="term">spillover</code>는 수신기 <code class="term">dynamic range</code>를 잠식하고 극근거리 허상을 유발합니다(PCB 채널 격리 및 <code class="term">range gating</code> 필수). 여기에 <code class="term">LO phase noise</code>, 양자화 잡음, 지면 <code class="term">clutter</code>가 더해집니다.'
+            text: '기판 내 송신 신호가 수신단으로 직접 유입되는 <code class="term">spillover</code>는 수신기 <code class="term">dynamic range</code>를 잠식하고 극근거리 허상을 유발합니다(격리로 누설을 줄이고 <code class="term">range gating</code>으로 근거리 검출을 제외할 수 있으나, 이미 포화된 신호는 복원하지 못함). 여기에 <code class="term">LO phase noise</code>, 양자화 잡음, 지면 <code class="term">clutter</code>가 더해집니다.'
           },
           {
             accent: 'accent-emerald',
             num: '03 · FUTURE: HIGH-RES 4D IMAGING RADAR',
-            heading: '대규모 MIMO · 초해상도 DSP · 120–140GHz로의 진화',
-            text: '악천후 강인성과 저비용 장점을 유지하면서 LiDAR급 각도 분해능에 다가서기 위해, 대규모 2D <code class="term">MIMO</code> 개구면 + <code class="term">super-resolution</code> 알고리즘 + 다중경로/간섭 완화 파형 + <strong>120–140GHz 초고주파 집적 기술</strong>이 결합된 <strong>4D Imaging Radar</strong>로 발전하고 있습니다.'
+            heading: '대규모 MIMO · 초해상도 DSP · 고주파 연구 방향',
+            text: '악천후 강인성과 저비용 장점을 유지하면서 LiDAR급 각도 분해능에 다가서기 위해, 대규모 2D <code class="term">MIMO</code> 개구면 + <code class="term">super-resolution</code> 알고리즘 + 다중경로/간섭 완화 파형 + <strong>120–140GHz 등 차세대 주파수 연구</strong>가 진행 중입니다. 대규모 배열과 간섭 완화 설계는 일부 한계를 줄일 수 있지만 검출을 보장하지는 않습니다.'
           }
         ],
         drawerHtml: `
@@ -2238,9 +2251,10 @@
           <div class="math-box">
             1) <strong>Multipath Paths</strong>: Direct-Direct (진성 타겟) vs Direct-Indirect / Indirect-Indirect (Ghost 생성)<br/>
             2) <strong>Mutual Interference</strong>: 동시간·동주파수 타 차량 신호 유입 → Noise Floor 상승 → SNR 급락 (PMCW 직교 코드 또는 FMCW 간섭 제거 연구)<br/>
-            3) <strong>TX-RX Spillover</strong>: 근거리 거짓 피크 &amp; LNA/ADC 포화 위험 → PCB Isolation + Range Gating 적용<br/>
+            3) <strong>TX-RX Spillover</strong>: 직접 누설은 근거리 피크와 LNA/ADC 포화를 만들 수 있습니다. 격리는 누설을 줄이고, range gating은 근거리 출력을 제외할 뿐 포화된 샘플을 되살리지 않습니다.<br/>
             4) <strong>Next-Gen 4D Radar</strong>: (R, v_r, θ, φ) 고밀도 이미징 + 120–140 GHz 반송파 확장
           </div>
+          <p class="story-text"><a href="./ee259_04_radar.pdf#page=137" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=JlQKunkJgbA&amp;t=3483s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       /* ======================== ACT 2: LIDAR (#12 ~ #20) ======================== */
@@ -3095,8 +3109,8 @@
       camera: {
         name: '시나리오 A: 터널 역광 (Camera Saturation)',
         measured: '극단적 조도 차이 (터널 내부 저조도 + 출구 강한 직사광선)',
-        blackboxWarn: '단일 노출 픽셀 saturation(255 포화)으로 선행 차량 영역이 완전히 소실 → 뒷단 AI 복원 불가',
-        firstPrinGood: '노출·광전 포화 원리 기반 다중 노출 합성(HDR) + local tone mapping으로 선행 차량 선명히 복원'
+        blackboxWarn: '합성 예시: 8비트 출력 255만으로 RAW 포화는 미확인 · RAW 포화 시 그 노출의 밝기 차이 소실',
+        firstPrinGood: '합성 예시: 다른 노출에 차이가 남았다면 HDR에 활용 가능 · 모든 노출이 포화되면 복원 불가'
       },
       radar: {
         name: '시나리오 B: 금속 가드레일 반사 (Radar Multipath)',
@@ -5404,14 +5418,14 @@
         ctx.textAlign = 'left';
       };
       drawScopeBracket(txCrestXs, yTxMid + ampPx + 10, '#22d3ee', 'T_TX (λ_TX)');
-      drawScopeBracket(rxCrestXs, yRxMid + ampPx + 10, modeCol, `T_RX (${ratioNow.toFixed(2)}×)`);
+      drawScopeBracket(rxCrestXs, yRxMid + ampPx + 10, modeCol, `T_RX (시각적 과장 ×${ratioNow.toFixed(2)})`);
 
       // Bottom summary banner inside right panel
       const bannerMap = {
-        app: '등속 접근: 매 마루가 이전보다 일정 거리씩 더 가까운 곳에서 반사 → RX 파장이 일정 비율(0.62×)로 짧게 압축됨',
+        app: '등속 접근: 매 마루가 이전보다 일정 거리씩 더 가까운 곳에서 반사 → RX 파장이 짧게 압축 (화면 배율은 시각화용)',
         app_acc: '가속 접근: 물체가 점점 더 빠르게 다가옴 → 오른쪽(최신 NOW)으로 갈수록 RX 파장이 점점 더 짧아짐!',
         stat: '정지 타겟: 모든 마루가 동일한 왕복 거리(2R)를 이동해 도착 → RX 파장 = TX 파장 (고정 위상 지연만 존재)',
-        rec: '등속 이탈: 매 마루가 이전보다 일정 거리씩 더 먼 곳까지 가서 반사 → RX 파장이 일정 비율(1.61×)로 길게 팽창됨',
+        rec: '등속 이탈: 매 마루가 이전보다 일정 거리씩 더 먼 곳까지 가서 반사 → RX 파장이 길게 팽창 (화면 배율은 시각화용)',
         rec_acc: '가속 이탈: 물체가 점점 더 빠르게 멀어짐 → 오른쪽(최신 NOW)으로 갈수록 RX 파장이 점점 더 길어짐!'
       };
       ctx.fillStyle = '#111d35';
@@ -5516,7 +5530,7 @@
 
       const bandMap = {
         '24':  { f: 24,   label: '24 GHz K-band (협대역 250MHz · 20dBm)', col: '#fbbf24' },
-        '77':  { f: 78.5, label: '76–81 GHz W-band (광대역 4–5GHz · 55dBm 표준)', col: '#34d399' },
+        '77':  { f: 78.5, label: '76–81 GHz W-band (광대역 활용 · 전력 한도는 지역·측정 조건에 따름)', col: '#34d399' },
         '130': { f: 130,  label: '120–140 GHz (초고분해능 차세대 연구 대역)', col: '#a78bfa' }
       };
       const sel = bandMap[s04State.band];
@@ -5714,7 +5728,7 @@
       new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.48 })
     );
     s05Frame24Group.add(frame24);
-    const lblS05Frame24 = makeLabel('24GHz 동일 해상도 개구면 (9배 면적)', '', [0, -2.75, 0]);
+    const lblS05Frame24 = makeLabel('24GHz 개구면 크기 비교 · 개념도', '', [0, -2.75, 0]);
     s05Frame24Group.add(lblS05Frame24);
     s05AntGroup.add(s05Frame24Group);
 
@@ -5871,7 +5885,7 @@
       s05TargetMarker.position.set(-7.2 + visualDist, -2.95, 0);
       s05RmaxLabel.position.set(-7.2 + visualDist, 0.55, 0);
       const pctGain = Math.round((Math.pow(s05State.ptxMult, 0.25) - 1) * 100);
-      s05RmaxLabel.element.innerHTML = `최대 탐지 거리 R_max ≈ ${Math.round(rMax)} m (P_TX ${s05State.ptxMult}× → 사거리 +${pctGain}%)`;
+      s05RmaxLabel.element.innerHTML = `링크 버짓 예시 R_max ≈ ${Math.round(rMax)} m (P_TX ${s05State.ptxMult}× → 사거리 +${pctGain}%)`;
 
       setGroupLabelsVisible(group05, currentSlideIdx === 4);
       setGroupLabelsVisible(s05Frame24Group, currentSlideIdx === 4 && isArr);
@@ -5945,10 +5959,26 @@
       ctx.strokeRect(372, 42, 330, 195);
 
       ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 14px monospace';
-      ctx.fillText('① TX RF WAVEFORM s_t(t)', 24, 28);
+      ctx.fillText(s06State.arch === 'fmcw' ? '① TX / RX CHIRP (f–t · 정지 표적 예시)' : '① TX RF WAVEFORM s_t(t)', 24, 28);
       ctx.fillStyle = '#ddd6fe';
       ctx.fillText('② MIXER + LPF OUTPUT → ADC INPUT', 378, 28);
 
+      if (s06State.arch === 'fmcw') {
+        const fY = x => 213 - (x - 40) * 0.53;
+        const segment = (x1,y1,x2,y2,color) => {
+          ctx.strokeStyle = color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        };
+        segment(40,222,326,222,'#475569'); segment(40,222,40,64,'#475569');
+        segment(40,fY(40),316,fY(316),'#22d3ee');
+        segment(86,fY(40),316,fY(270),'#fbbf24');
+        segment(224,fY(224),224,fY(178),'#e2e8f0');
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillStyle = '#22d3ee'; ctx.fillText('TX',292,66);
+        ctx.fillStyle = '#fbbf24'; ctx.fillText('RX',291,104);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillText('f_b = bτ',232,fY(224)+15);
+        ctx.fillText('τ →',45,204); ctx.fillText('f',27,77); ctx.fillText('t',326,222);
+      } else {
       ctx.beginPath(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
       for (let i = 0; i <= 260; i++) {
         const u = i / 260;
@@ -5970,6 +6000,7 @@
       }
       ctx.stroke();
 
+      }
       ctx.beginPath(); ctx.strokeStyle = s06State.arch === 'pmcw' ? '#fb7185' : '#34d399'; ctx.lineWidth = 2.4;
       for (let i = 0; i <= 260; i++) {
         const u = i / 260;
@@ -5993,8 +6024,8 @@
       const cap = s06State.arch === 'pulse'
         ? 'Pulse: 짧은 고전력 펄스 송신 · 포락선 임계 검출 (차량용 해상도/전력 효율 불리)'
         : s06State.arch === 'fmcw'
-        ? 'FMCW: 아날로그 Mixer Dechirping → 수~수십 Ms/s 저속·저전력 ADC로 광대역 해상도 달성!'
-        : 'PMCW: 코드 전체 대역폭 직접 샘플링 → FMCW 대비 10~100배 초고속 광대역 ADC 필수!';
+        ? 'FMCW 모식도: 정지 표적 f_b = bτ · 오른쪽은 LPF를 통과한 IF 톤 예시'
+        : 'PMCW 모식도: 코드 대역폭에 맞춰 샘플링 · ADC 비용은 구성에 따라 다름';
       ctx.fillText(cap, 24, 266);
       s06ScopeTex.needsUpdate = true;
     }
@@ -6525,7 +6556,7 @@
         ? '⚠ TDM 위상 미보정: 이동 타겟 시차 위상으로 DOA 피크 왜곡·오차 발생!'
         : s09State.superRes
         ? '✓ TDM 위상 보정 + MUSIC 초해상도: 인접 두 타겟 예리하게 분리!'
-        : '✓ TDM 위상 보정 + Angle-FFT (DBF): 실제 타겟 각도 정확히 일치';
+        : '모식도: TDM 보정 ON (설정한 기준 피크 표시)';
     }
 
     const cubeFrame = new THREE.LineSegments(
@@ -6641,7 +6672,7 @@
     s09EgoChip.position.set(0, 0.14, 0.2);
     s09RaFanGroup.add(s09EgoChip);
     s09RaFanGroup.add(makeLabel('자차 MIMO Radar (P=12)', 'cyan', [0, -0.55, 0.85]));
-    const lblS09RaTitle = makeLabel('3D Range-Angle Map P(R, θ) — Angle-FFT 결과', 'emerald', [0, 3.65, -3.4]);
+    const lblS09RaTitle = makeLabel('3D Range-Angle Map P(R, θ) — 교육용 모식도', 'emerald', [0, 3.65, -3.4]);
     s09RaFanGroup.add(lblS09RaTitle);
 
     // Right: 2D Bird's-Eye-View Range-Angle Heatmap + CFAR Peak Overlay Board
@@ -6913,7 +6944,7 @@
         ctx.fillText('⚠ d > λ/2: 각도 분해능은 향상되었으나 FOV 축소 & Grating Lobe 발생!', 26, 272);
       } else {
         ctx.fillStyle = '#6ee7b7'; ctx.font = '13px sans-serif';
-        ctx.fillText('✓ d = λ/2 표준 간격: ±90°(180°) 비모호 시야각 확보', 26, 272);
+        ctx.fillText('d = λ/2: 이론적 비모호 구간 (실제 FOV 아님)', 26, 272);
       }
       s10HudTex.needsUpdate = true;
     }
@@ -6967,20 +6998,28 @@
     const lblS11Ped = makeLabel('저-RCS 보행자 (원거리)', 'amber', [-0.2, -0.8, -9.0]);
     group11.add(lblS11Ped);
 
+    const s11RadarPos = new THREE.Vector3(-2.2, -2.0, 6.8);
+    const s11LeadPos = new THREE.Vector3(-2.2, -2.0, -3.5);
+    const s11RailX = s11Rail.position.x;
+    const s11Mirror = new THREE.Vector3(2 * s11RailX - s11LeadPos.x, -2.0, s11LeadPos.z);
+    const s11RailT = (s11RailX - s11RadarPos.x) / (s11Mirror.x - s11RadarPos.x);
+    const s11Bounce = s11RadarPos.clone().lerp(s11Mirror, s11RailT);
+    group11.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([s11RadarPos, s11LeadPos]),
+      new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+    ));
+    group11.add(makeLabel('직달 왕복 · 같은 선', 'cyan', [-2.35, -2.1, 3.7]));
     const s11MultiGroup = new THREE.Group();
     const mpRay = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-2.2, -2.0, 6.8),
-        new THREE.Vector3(1.1, -2.0, 2.2),
-        new THREE.Vector3(-2.2, -2.0, -3.5)
-      ]),
+      new THREE.BufferGeometry().setFromPoints([s11RadarPos, s11Bounce, s11LeadPos]),
       new THREE.LineBasicMaterial({ color: 0xfb7185 })
     );
+    s11MultiGroup.add(makeLabel('가드레일 경유 왕복 · 같은 선', 'rose', [1.2, -0.65, 1.65]));
     const ghostBox = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.4, 1.0, 2.6)),
       new THREE.LineBasicMaterial({ color: 0xfb7185 })
     );
-    ghostBox.position.set(4.2, -2.0, -3.2);
+    ghostBox.position.copy(s11Mirror);
     s11MultiGroup.add(mpRay, ghostBox);
     s11MultiGroup.add(makeLabel('MULTIPATH GHOST (가드레일 반사 허상)', 'rose', [4.5, -2.95, -2.8]));
     group11.add(s11MultiGroup);
@@ -7017,84 +7056,54 @@
     s11SpecBoard.position.set(7.4, 1.4, -2.0);
     group11.add(s11SpecBoard);
 
+    function slide11SpectrumModel(state) {
+      // Synthetic powers; not an RF simulation or a calibrated CFAR detector.
+      const mitigated = state.nextGen4D;
+      const floor = state.mutual && !mitigated ? 8 : 1;
+      const threshold = 6 * floor;
+      const peaks = [
+        { r: s11RadarPos.distanceTo(s11LeadPos), p: 180, label: '선행차', color: '#93c5fd' },
+        { r: s11RadarPos.distanceTo(new THREE.Vector3(-6.2, -2.0, -6.5)), p: 130, label: '대향차', color: '#fca5a5' },
+        { r: s11RadarPos.distanceTo(new THREE.Vector3(-0.2, -2.0, -9.0)), p: 15, label: '보행자', color: '#fde68a' }
+      ];
+      if (state.multipath && !mitigated) peaks.push({
+        r: s11RadarPos.distanceTo(s11Mirror), p: 65, label: 'Ghost', color: '#fda4af'
+      });
+      if (state.spillover && !mitigated) peaks.push({ r: 0, p: 220, label: '누설', color: '#fde68a' });
+      const powerAt = r => floor + peaks.reduce((p, peak) => p + peak.p * Math.exp(-Math.pow((r - peak.r) / 0.22, 2)), 0);
+      return { floor, threshold, peaks, powerAt, pedDetected: powerAt(peaks[2].r) > threshold };
+    }
+
     function drawSlide11Spectrum() {
       const ctx = s11SpecCanvas.getContext('2d');
+      const model = slide11SpectrumModel(s11State);
+      const toX = r => 40 + 23.8 * r;
+      const toY = p => 232 - 7.1 * 10 * Math.log10(p);
       ctx.fillStyle = '#08101f'; ctx.fillRect(0, 0, 540, 300);
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(38, 40, 480, 204);
       ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 14px monospace';
-      ctx.fillText('RANGE SPECTRUM & NOISE FLOOR (거리순 피크 · dB)', 38, 25);
-
-      const mit = s11State.nextGen4D;
-      const noiseLevel = (s11State.mutual && !mit) ? 132 : 202;
-      const cfarY = noiseLevel - 24;
-
-      ctx.strokeStyle = '#34d399'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(40, cfarY); ctx.lineTo(516, cfarY); ctx.stroke();
+      ctx.fillText('합성 거리 스펙트럼 (상대 전력 dB · 검출 원리 예시)', 38, 25);
+      const thresholdY = toY(model.threshold);
+      ctx.strokeStyle = '#34d399'; ctx.setLineDash([6,4]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(40, thresholdY); ctx.lineTo(516, thresholdY); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#6ee7b7'; ctx.font = '11.5px monospace';
-      ctx.fillText('CFAR Threshold', 408, cfarY - 6);
-
-      // Monotonic true physical ranges from Ego:
-      // 1) Spillover (u=0.00), 2) Lead Blue Car (u=0.29), 3) Guardrail Ghost (u=0.44), 4) Left Red Oncoming Car (u=0.61), 5) Far Pedestrian (u=0.82)
+      ctx.fillStyle = '#6ee7b7'; ctx.font = '11px monospace';
+      ctx.fillText('임계값 = 배경 × 6', 403, thresholdY - 6);
       ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
-      for (let i = 0; i <= 240; i++) {
-        const u = i / 240;
-        const x = 40 + u * 476;
-        let y = noiseLevel + Math.sin(i * 1.7) * 6.5;
-        if (s11State.spillover && !mit) {
-          y -= 142 * Math.exp(-Math.pow(u / 0.040, 2));
-        }
-        // Peak 1: Closer Blue Lead Car (Car 1)
-        y -= 132 * Math.exp(-Math.pow((u - 0.29) / 0.030, 2));
-        // Peak 2: Guardrail Multipath Ghost (longer 2-bounce path than Car 1)
-        if (s11State.multipath && !mit) {
-          y -= 82 * Math.exp(-Math.pow((u - 0.44) / 0.032, 2));
-        }
-        // Peak 3: Left Red Oncoming Car (Car 2, further than Car 1 -> slightly lower 1/R⁴ peak, still high metal RCS!)
-        y -= 112 * Math.exp(-Math.pow((u - 0.61) / 0.030, 2));
-        // Peak 4: Far Low-RCS Pedestrian (masked below CFAR when mutual interference raises noise floor!)
-        y -= 58 * Math.exp(-Math.pow((u - 0.82) / 0.028, 2));
-        y = Math.max(48, Math.min(238, y));
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      for (let i=0; i<=400; i++) {
+        const r = i / 20;
+        if (i === 0) ctx.moveTo(toX(r), toY(model.powerAt(r)));
+        else ctx.lineTo(toX(r), toY(model.powerAt(r)));
       }
       ctx.stroke();
-
-      ctx.font = 'bold 11.5px sans-serif';
-      // Car 1 label
-      const xCar1 = 40 + 0.29 * 476;
-      ctx.fillStyle = '#93c5fd';
-      ctx.fillText('선행차(청)', xCar1 - 26, 62);
-
-      // Ghost label
-      if (s11State.multipath && !mit) {
-        const xGhost = 40 + 0.44 * 476;
-        ctx.fillStyle = '#fda4af';
-        ctx.fillText('Ghost!', xGhost - 18, 108);
-      }
-
-      // Car 2 (Left Red Oncoming Car) label
-      const xCar2 = 40 + 0.61 * 476;
-      ctx.fillStyle = '#fca5a5';
-      ctx.fillText('대향차(적)', xCar2 - 26, 80);
-
-      // Pedestrian label
-      const xPed = 40 + 0.82 * 476;
-      const pedMasked = s11State.mutual && !mit;
-      ctx.fillStyle = pedMasked ? '#fb7185' : '#fde68a';
-      ctx.fillText(pedMasked ? '보행자(매몰!)' : '보행자(검출)', xPed - 34, pedMasked ? 114 : 132);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px monospace';
-      ctx.fillText('0 m (자차)', 42, 258);
-      ctx.fillText('거리 R →', 454, 258);
-
-      ctx.fillStyle = mit ? '#6ee7b7' : '#cbd5e1'; ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(
-        mit
-          ? '✓ 차세대 4D Radar 완화: 고-RCS 차량 2대 + 저-RCS 보행자 모두 정상 검출 (Ghost 억제)'
-          : '고-RCS 두 차량(선행·대향)은 검출되나, 상호간섭 시 저-RCS 보행자 피크가 잡음에 묻힙니다.',
-        24, 282
-      );
+      ctx.font = 'bold 11px sans-serif';
+      model.peaks.forEach(peak => {
+        ctx.fillStyle = peak.color;
+        ctx.fillText(peak.label, Math.max(41,toX(peak.r)-15), toY(model.powerAt(peak.r))-8);
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.fillText('0 m', 42, 258); ctx.fillText('거리 R →', 454, 258);
+      ctx.fillStyle = model.pedDetected ? '#6ee7b7' : '#fda4af';
+      ctx.fillText((s11State.nextGen4D ? '완화 후 가정 · ' : '') + (model.pedDetected ? '보행자 피크가 임계값을 넘음' : '보행자 피크가 임계값 아래로 내려감'), 24, 282);
       s11SpecTex.needsUpdate = true;
     }
 
@@ -7108,8 +7117,9 @@
       s11MutualGroup.visible = showMut;
       s11SpillGroup.visible = showSpill;
 
-      lblS11Ped.element.className = `label-3d ${showMut ? 'rose' : 'emerald'}`;
-      lblS11Ped.element.innerHTML = showMut ? '보행자 미검출! (Noise Floor 상승 마스킹)' : '저-RCS 보행자 정상 검출';
+      const { pedDetected } = slide11SpectrumModel(s11State);
+      lblS11Ped.element.className = `label-3d ${pedDetected ? 'emerald' : 'rose'}`;
+      lblS11Ped.element.innerHTML = pedDetected ? '보행자 피크 임계값 통과 (합성)' : '보행자 피크 임계값 미달 (합성)';
 
       setGroupLabelsVisible(group11, true);
       setGroupLabelsVisible(s11MultiGroup, showMP);
@@ -11684,7 +11694,7 @@
             <button class="mode-btn ${s11State.spillover ? 'active-amber' : ''}" id="btn-s11-sp">3. TX-RX Spillover: ${s11State.spillover ? 'ON' : 'OFF'}</button>
           </div>
           <div class="btn-group">
-            <button class="mode-btn ${s11State.nextGen4D ? 'active-emerald' : ''}" id="btn-s11-4d">차세대 4D Radar 완화 (코드 직교·경로 필터·Gating): ${s11State.nextGen4D ? 'ON' : 'OFF'}</button>
+            <button class="mode-btn ${s11State.nextGen4D ? 'active-emerald' : ''}" id="btn-s11-4d">완화 후 가정 (알고리즘 실행 아님): ${s11State.nextGen4D ? 'ON' : 'OFF'}</button>
           </div>
         `;
         document.getElementById('btn-s11-mp').addEventListener('click', () => { s11State.multipath = !s11State.multipath; applySlide11State(); });
@@ -12413,7 +12423,7 @@
           </div>
           <div class="status-cell">
             <span class="status-k">안개 입자(10–50µm) 상호작용</span>
-            <span class="status-v ${isRadar ? 'good' : 'warn'}">${isRadar ? 'λ(3.9mm) ≫ D_fog → Rayleigh 영역으로 감쇠 없이 투과' : isLidar ? 'λ(0.9–1.55µm) ~ D_fog → 강한 Mie scattering 감쇠 및 후방 산란' : '가시광선 산란으로 악천후 시정 저하 및 대비(contrast) 급감'}</span>
+            <span class="status-v ${isRadar ? 'good' : 'warn'}">${isRadar ? 'λ(3.9mm) ≫ D_fog → Rayleigh 영역 · 광학 대비 안개 감쇠가 통상 작음' : isLidar ? 'λ(0.9–1.55µm) &lt; D_fog → Mie 산란에 의한 감쇠·후방 산란' : '가시광선 산란으로 악천후 시정 저하 및 대비(contrast) 급감'}</span>
           </div>
         `;
       } else if (currentSlideIdx === 3) {
@@ -12456,7 +12466,7 @@
           </div>
           <div class="status-cell">
             <span class="status-k">현재 최대 사거리 (R_max)</span>
-            <span class="status-v warn">약 ${rMax} m (P_TX 2배 증가 시 사거리는 18.9%만 증가)</span>
+            <span class="status-v warn">합성 링크 버짓 약 ${rMax} m · 실측 아님 (다른 조건 고정 시 P_TX 2배 → +18.9%)</span>
           </div>
         `;
       } else if (currentSlideIdx === 5) {
@@ -12532,7 +12542,7 @@
           </div>
           <div class="status-cell">
             <span class="status-k">각도 · FOV Tradeoff</span>
-            <span class="status-v ${s10State.dOverLambda > 0.53 ? 'warn' : 'good'}">${s10State.dOverLambda > 0.53 ? 'd > λ/2: FOV 축소 및 좌우 Grating Lobe 허상 발생!' : 'd = λ/2: ±90°(180°) 전체 시야 비모호성 보장'}</span>
+            <span class="status-v ${s10State.dOverLambda > 0.53 ? 'warn' : 'good'}">${s10State.dOverLambda > 0.53 ? 'd > λ/2: FOV 축소 및 좌우 Grating Lobe 허상 발생!' : 'd = λ/2: 이상적 위상 기준 ±90° 범위 (실제 탐지 FOV와 다름)'}</span>
           </div>
         `;
       } else if (currentSlideIdx === 10) {
@@ -12543,11 +12553,11 @@
           </div>
           <div class="status-cell">
             <span class="status-k">인지 안전 영향</span>
-            <span class="status-v ${(s11State.multipath || s11State.mutual || s11State.spillover) && !s11State.nextGen4D ? 'warn' : 'good'}">${s11State.nextGen4D ? '차세대 파형·DSP·격리 설계로 Ghost 제거 및 보행자 정상 검출' : s11State.mutual ? '상호 간섭 Noise Floor 상승으로 저-RCS 보행자 마스킹 위험!' : s11State.multipath ? '가드레일 2차 반사로 빈 차선에 Multipath Ghost 출현!' : 'Spillover 및 배경 잡음 관리 상태'}</span>
+            <span class="status-v ${(s11State.multipath || s11State.mutual || s11State.spillover) && !s11State.nextGen4D ? 'warn' : 'good'}">${s11State.nextGen4D ? '완화 후를 가정한 합성 예시 · 실제 알고리즘 실행 아님' : s11State.mutual ? '상호 간섭 Noise Floor 상승으로 저-RCS 보행자 마스킹 위험!' : s11State.multipath ? '가드레일 2차 반사로 빈 차선에 Multipath Ghost 출현!' : 'Spillover 및 배경 잡음 관리 상태'}</span>
           </div>
           <div class="status-cell">
             <span class="status-k">미래 진화 방향</span>
-            <span class="status-v good">대규모 2D MIMO + Super-Resolution + 간섭 면역 파형 + 120–140 GHz</span>
+            <span class="status-v good">대규모 2D MIMO · 간섭 완화 파형/DSP · 120–140 GHz 연구</span>
           </div>
         `;
       } else if (currentSlideIdx === 15) {
