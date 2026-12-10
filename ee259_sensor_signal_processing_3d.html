@@ -1761,30 +1761,34 @@
         id: '01',
         badge: 'ACT 0 · SLIDE #01 / 11',
         ref: 'Introduction PDF p.3, 6–8, 13',
-        title: '자율주행의 세 가지 눈: Radar · LiDAR · Camera',
-        subtitle: '우리 비즈니스의 핵심 3대 센서를 Black Box가 아닌 물리 법칙부터 신호처리까지 관통하기',
+        title: '센서로 주변 지도를 어떻게 만들까?',
+        subtitle: '자율주행 센서 3부작 · 1편 소개와 레이더 → 2편 라이다 → 3편 카메라와 종합 비교',
         blocks: [
           {
             accent: 'accent-cyan',
-            num: '01 · BUSINESS CORE',
-            heading: '우리 회사의 핵심 비즈니스 센서 3종',
-            text: '자율주행과 모빌리티 인지의 물리적 출발점인 <code class="term">Radar</code>, <code class="term">LiDAR</code>, <code class="term">Camera</code>는 우리 비즈니스의 핵심 축입니다.'
+            num: '01 · 지도란 무엇일까요?',
+            heading: '무엇이 어디에 있는지를 같은 기준으로 표현한 것',
+            text: '가드레일은 오른쪽에, 앞차는 전방에 있습니다. 센서가 본 위치를 같은 좌표 기준에 맞춰 모으는 일이 <strong>매핑(Mapping)</strong>입니다. <strong>Ground Truth</strong>는 그 결과가 아니라, 센서별 관측을 비교하기 위한 기준 장면입니다.'
           },
           {
             accent: 'accent-violet',
-            num: '02 · SEMINAR GOAL',
-            heading: 'Black Box 시각 탈피 — 원리부터 신호처리까지 관통',
-            text: '센서를 단순히 가공된 <code class="term">point cloud</code>나 <code class="term">RGB image</code>만 꺼내 쓰는 <code class="term">black box</code>로 보지 않고, <strong>Physics(물리 법칙) → Hardware(검출 소자) → Signal Processing(DSP/ISP)</strong> 전 과정을 일관된 원리로 이해합니다.'
+            num: '02 · 자율주행차가 답하려는 세 질문',
+            heading: '매핑 · 위치 추정 · 오도메트리',
+            list: [
+              '<strong>매핑(Mapping)</strong>: 내 주변에 뭐가 어디에 있나?',
+              '<strong>위치 추정(Localization)</strong>: 그 지도에서 나는 어디에 있나?',
+              '<strong>오도메트리(Odometry)</strong>: 방금 나는 얼마나 움직였나?'
+            ]
           },
           {
             accent: 'accent-emerald',
-            num: '03 · ONE ROAD, THREE REALITIES',
-            heading: '동일한 3D 도로 환경, 전혀 다른 세 가지 시선',
-            text: '센싱은 주변 환경을 파악하는 매핑, 지도에서 내 위치를 찾는 위치 추정, 내 움직임을 추정하는 오도메트리의 기반입니다(Introduction PDF p.6). 오늘은 첫 질문에 초점을 맞춰 같은 도로에서 세 센서 출력을 비교합니다.',
+            num: '03 · 같은 도로에서 센서별 단서 비교',
+            heading: '라이다 → 카메라 → 레이더',
+            text: '하단에서 <strong>3 → 4 → 2</strong> 순서로 뷰를 바꿉니다. 이 시연은 지도 작성이 아니라, 지도에 쓸 수 있는 센서 관측의 차이를 보여줍니다.',
             list: [
-              '<strong>Radar + Tracking</strong>: 도플러는 레이더 시선 방향의 상대속도 <strong>v<sub>r</sub></strong>를 보여줍니다. 화살표는 여러 프레임을 추적했을 때 얻는 <strong>평면 이동 방향</strong>의 예시이며, 시선 방향과 같을 필요가 없습니다.',
-              '<strong>LiDAR View</strong>: 수만 개 고밀도(dense) 3D <code class="term">point cloud</code>와 반사 <code class="term">intensity</code>로 아스팔트 위 차선·표지판 위치까지 구분하지만, <strong>황색/백색 차선 색상 차이</strong>나 <strong>신호등·브레이크등 점등 상태</strong>는 알 수 없습니다.',
-              '<strong>Camera View</strong>: <code class="term">camera frustum</code>을 통해 신호등 색상·차선 색·표지판 텍스트 등 풍부한 <code class="term">RGB semantic</code>을 담지만, 3D 깊이(<code class="term">depth</code>)가 2D 평면으로 압축됩니다.'
+              '<strong>LiDAR View</strong>: 반사점의 <strong>3차원 위치</strong>로 도로 가장자리와 차의 윤곽을 봅니다.',
+              '<strong>Camera View</strong>: 신호등과 차선의 <strong>색·모양</strong>을 봅니다. 한 장의 영상에서 각 픽셀까지의 거리를 직접 재지는 않습니다.',
+              '<strong>Radar + Tracking</strong>: <strong>Doppler v<sub>r</sub></strong>는 시선 방향 상대속도, <strong>Track</strong>은 평면 이동 방향과 속력의 예시입니다. 이어서 거리·시선 방향 속도·방향이 어떻게 나오는지 살펴봅니다.'
             ]
           }
         ],
@@ -1792,20 +1796,20 @@
           <div class="story-block accent-cyan">
             <div class="story-num">STANFORD EE259 · LECTURE 1 CORE</div>
             <div class="story-heading">센서가 측정하는 물리량과 출력 표현의 차이</div>
-            <p class="story-text">동일한 주행 공간이라도 센서가 송수신하는 물리 신호에 따라 직접 복원 가능한 상태 변수(State Variable)가 달라집니다.</p>
+            <p class="story-text">고정된 가드레일 표지가 처음엔 10 m, 자차가 2 m 전진한 뒤에는 8 m 앞에 보입니다. 두 관측을 처음 위치 기준으로 맞추면 표지는 같은 10 m 지점에 놓입니다. 이 예는 좌표 정합의 개념 설명이며, 아래 시연에서 실제 지도 작성은 하지 않습니다.</p>
           </div>
           <div class="math-box">
-            • <strong>Radar (77GHz Active mmWave)</strong><br/>
-              측정: Round-trip ToF τ = 2R/c, Phase Δφ → Doppler f_d = -2v_r/λ<br/>
-              출력 예: 4D Sparse Point Cloud (R, v_r, θ, φ) + 반사 강도 (보정된 시스템은 RCS를 추정할 수 있음)<br/>
-              데모: 고정 자차 기준 v_r = v<sub>rel</sub> · r̂ (도로 평면 근사, 접근 음수 · 이탈 양수). 화살표는 모델의 이동 벡터를 사용한 추적 결과 예시이며 실제 트래커는 실행하지 않습니다.<br/><br/>
             • <strong>LiDAR (905/1550nm Active NIR Laser)</strong><br/>
               측정: Narrow Gaussian Beam ToF τ = 2R/c + Return Intensity<br/>
               출력: Dense 3D Point Cloud (x, y, z, intensity)<br/>
               ※ NIR retro-reflectivity 차이로 아스팔트 대비 차선 마킹 위치는 식별 가능하나, 가시광 파장(R/G/B) 구분 및 자체 발광 광원(신호등·제동등) 상태 식별 불가<br/><br/>
             • <strong>Camera (400–700nm Passive Visible)</strong><br/>
               측정: Pixel Irradiance 적분 H = E · T (Photons → Charge)<br/>
-              출력: Dense 2D RGB Array (u, v, R, G, B) — 3D Depth z 투영 소실
+              출력: Dense 2D RGB Array (u, v, R, G, B) — 3D Depth z 투영 소실<br/><br/>
+            • <strong>Radar (77GHz Active mmWave)</strong><br/>
+              측정: Round-trip ToF τ = 2R/c, Phase Δφ → Doppler f_d = -2v_r/λ<br/>
+              출력 예: 4D Sparse Point Cloud (R, v_r, θ, φ) + 반사 강도 (보정된 시스템은 RCS를 추정할 수 있음)<br/>
+              데모: 고정 자차 기준 v_r = v<sub>rel</sub> · r̂ (도로 평면 근사, 접근 음수 · 이탈 양수). 화살표는 모델의 이동 벡터를 사용한 추적 결과 예시이며 실제 트래커는 실행하지 않습니다.
           </div>
           <p class="story-text"><a href="./ee259_00_introduction.pdf#page=6" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=VvoKJ6xvssQ&amp;t=274s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
