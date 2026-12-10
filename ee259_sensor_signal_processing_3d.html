@@ -1824,9 +1824,18 @@
             accent: 'accent-amber',
             num: '04 · 관측이 지도·위치·움직임이 되기까지',
             heading: '세 센서는 같은 일을 다른 단서로 돕습니다',
-            text: '레이더·라이다는 반사점의 거리와 방향으로 지도 작성과 지도 정합에 쓸 기하 정보를 줍니다. 카메라도 여러 시점에서 차선·표지판 같은 영상 특징을 비교해 지도·위치·이동 추정을 돕습니다.',
+            text: '강의에서는 레이더·라이다의 기하 관측과 카메라의 영상 특징이 각 기능에 어떻게 쓰이는지를 다음과 같이 구분합니다 (EE259 Introduction p.8).',
+            contributionTable: {
+              label: '매핑·위치 추정·오도메트리에 대한 센서별 기여',
+              headers: ['센서', '매핑', '위치 추정', '오도메트리'],
+              rows: [
+                { sensor: '레이더', accent: 'cyan', levels: ['direct', 'direct', 'mixed'] },
+                { sensor: '라이다', accent: 'emerald', levels: ['direct', 'direct', 'mixed'] },
+                { sensor: '카메라', accent: 'amber', levels: ['indirect', 'indirect', 'indirect'] }
+              ]
+            },
             list: [
-              '<strong>직접 관측 ≠ 완성된 지도나 절대 위치</strong>: 지도 정합과 자기 움직임 추정은 시스템이 수행합니다.',
+              '<strong>직접</strong>은 거리·방향 같은 기하 정보를 제공한다는 뜻입니다. 지도 작성과 위치·이동 추정은 시스템이 수행합니다. <strong>직접/간접</strong>은 오도메트리 방식에 따라 달라진다는 뜻입니다.',
               '<strong>융합·추적</strong>: 같은 표적의 기하·영상·속도 단서를 연결하고, 여러 시점에 걸쳐 움직임을 추정합니다. 이 장에서는 실제 융합이나 추적을 실행하지 않습니다.'
             ]
           }
@@ -11300,6 +11309,22 @@
     /* =========================================================================
        6. UI RENDERING & SLIDE ORCHESTRATION
        ========================================================================= */
+    function renderContributionTable({ label, headers, rows }) {
+      const levelLabel = { direct: '직접', mixed: '직접/간접', indirect: '간접' };
+      return `
+        <table class="contrib-table" aria-label="${label}">
+          <thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${rows.map(({ sensor, accent, levels }) => `
+              <tr>
+                <th scope="row" style="color:var(--accent-${accent});">${sensor}</th>
+                ${levels.map((level) => `<td><span class="tag-${level}">${levelLabel[level]}</span></td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
     function renderLeftPanel() {
       const s = SLIDES[currentSlideIdx];
       const totalStr = String(SLIDES.length).padStart(2, '0');
@@ -11316,6 +11341,7 @@
           <div class="story-num">${b.num}</div>
           <div class="story-heading">${b.heading}</div>
           <p class="story-text">${b.text}</p>
+          ${b.contributionTable ? renderContributionTable(b.contributionTable) : ''}
           ${b.list ? `<ul class="story-list">${b.list.map((li) => `<li>${li}</li>`).join('')}</ul>` : ''}
         </div>
       `).join('');
