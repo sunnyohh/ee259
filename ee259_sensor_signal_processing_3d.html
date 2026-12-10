@@ -1782,7 +1782,7 @@
             heading: '동일한 3D 도로 환경, 전혀 다른 세 가지 시선',
             text: '하단 뷰 버튼을 눌러 같은 도로가 각 센서에 어떻게 보이는지 비교해보세요.',
             list: [
-              '<strong>Radar View</strong>: 형태는 성긴(sparse) <code class="term">point cloud</code>이지만, 전파 <code class="term">Doppler</code>를 통해 각 타겟의 <strong>radial velocity</strong>를 즉시 측정합니다.',
+              '<strong>Radar + Tracking</strong>: 도플러는 레이더 시선 방향의 상대속도 <strong>v<sub>r</sub></strong>를 보여줍니다. 화살표는 여러 프레임을 추적했을 때 얻는 <strong>평면 이동 방향</strong>의 예시이며, 시선 방향과 같을 필요가 없습니다.',
               '<strong>LiDAR View</strong>: 수만 개 고밀도(dense) 3D <code class="term">point cloud</code>와 반사 <code class="term">intensity</code>로 아스팔트 위 차선·표지판 위치까지 구분하지만, <strong>황색/백색 차선 색상 차이</strong>나 <strong>신호등·브레이크등 점등 상태</strong>는 알 수 없습니다.',
               '<strong>Camera View</strong>: <code class="term">camera frustum</code>을 통해 신호등 색상·차선 색·표지판 텍스트 등 풍부한 <code class="term">RGB semantic</code>을 담지만, 3D 깊이(<code class="term">depth</code>)가 2D 평면으로 압축됩니다.'
             ]
@@ -1797,7 +1797,8 @@
           <div class="math-box">
             • <strong>Radar (77GHz Active mmWave)</strong><br/>
               측정: Round-trip ToF τ = 2R/c, Phase Δφ → Doppler f_d = -2v_r/λ<br/>
-              출력: 4D Sparse Point Cloud (R, v_r, θ, φ) + RCS σ<br/><br/>
+              출력: 4D Sparse Point Cloud (R, v_r, θ, φ) + RCS σ<br/>
+              데모: 고정 자차 기준 v_r = v<sub>rel</sub> · r̂ (도로 평면 근사, 접근 음수 · 이탈 양수). 화살표는 모델의 이동 벡터를 사용한 추적 결과 예시이며 실제 트래커는 실행하지 않습니다.<br/><br/>
             • <strong>LiDAR (905/1550nm Active NIR Laser)</strong><br/>
               측정: Narrow Gaussian Beam ToF τ = 2R/c + Return Intensity<br/>
               출력: Dense 3D Point Cloud (x, y, z, intensity)<br/>
@@ -3071,10 +3072,10 @@
         missing: '자율주행 차량은 이 Ground Truth를 직접 볼 수 없으며 센서 신호로부터 추정해야 함'
       },
       radar: {
-        label: '2. Radar View',
-        measured: '77GHz mmWave 왕복 지연(ToF) · Doppler 주파수 변이 · 안테나 배열 위상차',
-        strengths: '모든 타겟의 거리와 radial velocity(접근/이탈 속도) 직접 즉시 측정, 장거리·악천후 강인성',
-        missing: '파장(3.9mm)이 길어 각도 해상도가 낮음 → 세부 차체 윤곽·차선·신호등 색상 식별 불가'
+        label: '2. Radar + Tracking',
+        measured: '77 GHz Radar · Doppler vᵣ: 레이더 시선 방향 상대속도 (접근 − / 이탈 +)',
+        strengths: 'Track 화살표: 고정 자차 기준 평면 이동 방향 · 숫자: 평면 속력 (추적 결과 예시)',
+        missing: '도플러만으로 횡방향 속도를 직접 측정할 수 없음. 화면 속 수치는 장면 모델에서 계산하며, 실제 트래커는 실행하지 않음'
       },
       lidar: {
         label: '3. LiDAR View',
@@ -3579,20 +3580,47 @@
     addWireBox(0.22, 0.95, 68, 6.38, 0.5, -15);
 
     /* --- 3A. Build RADAR VIEW Layer (Dynamic Per-Target Point Clouds + Static Guardrail) --- */
+    const S01_RADAR_ORIGIN = new THREE.Vector3(0, 0.52, 8.75);
+    // Fixed ego frame. The same model velocities drive animation and the illustrative track arrows.
+    const S01_TRACK_MOTION = {
+      lead: [0, 0, 2.1],
+      fast: [0, 0, -3.6],
+      oncoming: [0, 0, 4.5],
+      pedestrian: [-0.95, 0, 0]
+    };
+
+    function slide01RadialSpeed(vx, vz, dx, dz) {
+      const distance = Math.hypot(dx, dz);
+      return distance > 0 ? (vx * dx + vz * dz) / distance : null;
+    }
+
+    function updateSlide01RadarLabel(group) {
+      const { trackVelocity, dopplerText } = group.userData;
+      const vr = slide01RadialSpeed(
+        trackVelocity.x, trackVelocity.z,
+        group.position.x - S01_RADAR_ORIGIN.x, group.position.z - S01_RADAR_ORIGIN.z
+      );
+      // Display to tenths; omit a sign for values that round to zero.
+      const magnitude = vr === null ? null : Math.abs(vr).toFixed(1);
+      const reading = magnitude === null ? '—' : magnitude === '0.0' ? '0.0 m/s'
+        : `${vr < 0 ? '−' : '+'}${magnitude} m/s`;
+      if (dopplerText.textContent !== reading) dopplerText.textContent = reading;
+    }
+
     const radarWaveArcs = [];
     for (let i = 0; i < 5; i++) {
       const arcGeo = new THREE.RingGeometry(0.82, 0.96, 44, 1, Math.PI * 0.28, Math.PI * 0.44);
       arcGeo.rotateX(-Math.PI / 2);
       const arcMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false });
       const arc = new THREE.Mesh(arcGeo, arcMat);
-      arc.position.set(0, 0.52, 8.75);
+      arc.position.copy(S01_RADAR_ORIGIN);
       s01RadarGroup.add(arc);
       radarWaveArcs.push(arc);
     }
 
     const radarPointMat = new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, opacity: 0.95 });
 
-    function createDynamicRadarCluster({ localOffset, count, spread, customPoints = null, color, velVec, label, cls }) {
+    function createDynamicRadarCluster({ localOffset, count, spread, customPoints = null, color, motion, name, cls }) {
       const grp = new THREE.Group();
       const posArr = [];
       const colArr = [];
@@ -3619,21 +3647,25 @@
       const pts = new THREE.Points(geo, radarPointMat);
       grp.add(pts);
 
-      const dir = new THREE.Vector3(...velVec);
-      const len = dir.length();
-      const arrow = new THREE.ArrowHelper(dir.clone().normalize(), new THREE.Vector3(...localOffset), len, color, 0.75, 0.48);
+      const trackVelocity = new THREE.Vector3(...motion);
+      const speed = trackVelocity.length();
+      // Arrow length is exaggerated for legibility; direction follows the model velocity.
+      const arrow = new THREE.ArrowHelper(trackVelocity.clone().normalize(), new THREE.Vector3(...localOffset),
+        1.45 + 0.8 * speed, color, 0.75, 0.48);
       grp.add(arrow);
-      grp.userData.arrow = arrow;
-
-      grp.add(makeLabel(label, cls, [localOffset[0], localOffset[1] + 1.55, localOffset[2]]));
+      const label = makeLabel(`<strong>${name}</strong><br/>Doppler v<sub>r</sub>: <span class="s01-doppler-value">—</span><br/>Track 속력: ${speed.toFixed(2)} m/s`,
+        cls, [localOffset[0], localOffset[1] + 1.55, localOffset[2]]);
+      grp.userData.trackVelocity = trackVelocity;
+      grp.userData.dopplerText = label.element.querySelector('.s01-doppler-value');
+      grp.add(label);
       s01RadarGroup.add(grp);
       return grp;
     }
 
     const radarLeadGroup = createDynamicRadarCluster({
       localOffset: [0, 0.7, 1.95], count: 16, spread: [1.55, 0.65, 0.75],
-      color: 0xfb7185, velVec: [0, 0, 3.2],
-      label: '선행 감속 차량: v_r = -6.8 m/s (접근 · Doppler +)', cls: 'rose'
+      color: 0xfb7185, motion: S01_TRACK_MOTION.lead,
+      name: '선행 감속 차량', cls: 'rose'
     });
 
     // Right-lane overtaking car (x=+3.55, ahead of Ego at z=11): Radar hits NEAR surfaces facing Ego (rear bumper +z & left flank -x)!
@@ -3644,18 +3676,18 @@
     ];
     const radarFastGroup = createDynamicRadarCluster({
       localOffset: [-0.45, 0.75, 1.85], customPoints: fastCarNearRadarPts,
-      color: 0x38bdf8, velVec: [0, 0, -4.0],
-      label: '우측 추월 차량: v_r = +9.4 m/s (이탈 · Doppler -)', cls: 'cyan'
+      color: 0x38bdf8, motion: S01_TRACK_MOTION.fast,
+      name: '우측 추월 차량', cls: 'cyan'
     });
     const radarOncGroup = createDynamicRadarCluster({
       localOffset: [0, 0.7, 1.9], count: 14, spread: [1.55, 0.68, 1.4],
-      color: 0xff2e55, velVec: [0, 0, 5.2],
-      label: '반대편 고속 접근: v_r = -28.5 m/s (강한 접근)', cls: 'rose'
+      color: 0xff2e55, motion: S01_TRACK_MOTION.oncoming,
+      name: '반대편 접근 차량', cls: 'rose'
     });
     const radarPedGroup = createDynamicRadarCluster({
       localOffset: [0, 1.0, 0], count: 7, spread: [0.45, 0.85, 0.45],
-      color: 0xfbbf24, velVec: [-1.8, 0, 0.2],
-      label: '보행자 (낮은 RCS): |v_r| ≈ 1.2 m/s', cls: 'amber'
+      color: 0xfbbf24, motion: S01_TRACK_MOTION.pedestrian,
+      name: '횡단 보행자 (낮은 RCS)', cls: 'amber'
     });
 
     // Guardrail static sparse points (v_r = 0 relative to ground)
@@ -11345,7 +11377,7 @@
           <div class="btn-group">
             <span class="ctrl-label">SENSOR VIEW (단축키 1~4):</span>
             <button class="mode-btn ${m === 'gt' ? 'active' : ''}" data-s01-mode="gt">1. Ground Truth (실제 도로)</button>
-            <button class="mode-btn ${m === 'radar' ? 'active' : ''}" data-s01-mode="radar">2. Radar View (77GHz)</button>
+            <button class="mode-btn ${m === 'radar' ? 'active' : ''}" data-s01-mode="radar">2. Radar + Tracking (77GHz)</button>
             <button class="mode-btn ${m === 'lidar' ? 'active-emerald' : ''}" data-s01-mode="lidar">3. LiDAR View (3D + Intensity)</button>
             <button class="mode-btn ${m === 'camera' ? 'active-amber' : ''}" data-s01-mode="camera">4. Camera View (RGB Frustum)</button>
           </div>
@@ -12849,7 +12881,6 @@
        8. REAL-TIME 60FPS ANIMATION LOOP
        ========================================================================= */
     const clock = new THREE.Clock();
-    const _tmpPedDir = new THREE.Vector3();
 
     function animate() {
       requestAnimationFrame(animate);
@@ -12867,35 +12898,33 @@
 
       // Slide #01 Animations — Unidirectional Motion Consistent with Radial Velocity & Doppler Sign!
       if (currentSlideIdx === 0) {
-        // Lead braking car continuously gets closer (+Z toward Ego at z=11) -> v_r = -6.8 m/s (approaching)
-        const leadZ = -16.0 + ((elapsed * 2.1) % 17.5);
+        // Objects move in the fixed ego frame and wrap for the demo.
+        const leadZ = -16.0 + ((elapsed * S01_TRACK_MOTION.lead[2]) % 17.5);
         leadCar.position.set(0, 0, leadZ);
         silLead.position.set(0, 0.75, leadZ);
         radarLeadGroup.position.set(0, 0, leadZ);
         lidarLeadGroup.position.set(0, 0, leadZ);
         camLeadBrakeLabel.position.set(0, 1.85, leadZ + 1.5);
 
-        // Right overtaking car continuously pulls ahead (-Z away from Ego) -> v_r = +9.4 m/s (receding)
-        const fastZ = 6.5 - ((elapsed * 3.6) % 28.0);
+        const fastZ = 6.5 + ((elapsed * S01_TRACK_MOTION.fast[2]) % 28.0);
         fastCar.position.set(3.55, 0, fastZ);
         silFast.position.set(3.55, 0.75, fastZ);
         radarFastGroup.position.set(3.55, 0, fastZ);
 
-        // Oncoming car continuously approaches (+Z toward Ego) -> v_r = -28.5 m/s (strong approaching)
-        const oncZ = -36.0 + ((elapsed * 4.5) % 22);
+        const oncZ = -36.0 + ((elapsed * S01_TRACK_MOTION.oncoming[2]) % 22);
         oncomingCar.position.set(-3.55, 0, oncZ);
         silOnc.position.set(-3.55, 0.75, oncZ);
         radarOncGroup.position.set(-3.55, 0, oncZ);
 
         // Pedestrian walks steadily across crosswalk (-X direction) consistent with velocity arrow
-        const pedX = 5.2 - ((elapsed * 0.95) % 4.4);
+        const pedX = 5.2 + ((elapsed * S01_TRACK_MOTION.pedestrian[0]) % 4.4);
         pedGroup.position.set(pedX, 0, -18.8);
         silPed.position.set(pedX, 0.9, -18.8);
         radarPedGroup.position.set(pedX, 0, -18.8);
-        radarPedGroup.userData.arrow.setDirection(_tmpPedDir.set(-1, 0, 0.16).normalize());
 
         // Radar expanding RF wave arcs
         if (s01RadarGroup.visible) {
+          [radarLeadGroup, radarFastGroup, radarOncGroup, radarPedGroup].forEach(updateSlide01RadarLabel);
           radarWaveArcs.forEach((arc, i) => {
             const phase = ((elapsed * 0.65 + i * 0.2) % 1);
             const scale = 1 + phase * 36;
