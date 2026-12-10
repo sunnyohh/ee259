@@ -1812,8 +1812,8 @@
           {
             accent: 'accent-emerald',
             num: '03 · 같은 도로에서 센서별 단서 비교',
-            heading: '라이다 → 카메라 → 레이더',
-            text: '하단에서 <strong>3 → 4 → 2</strong> 순서로 뷰를 바꿉니다. 이 시연은 지도 작성이 아니라, 지도에 쓸 수 있는 센서 관측의 차이를 보여줍니다.',
+            heading: '라이다 · 카메라 · 레이더',
+            text: '이 시연은 지도 작성 자체가 아니라, 지도에 쓸 수 있는 센서 관측의 차이를 보여줍니다.',
             list: [
               '<strong>LiDAR View</strong>: 반사점의 <strong>3차원 위치</strong>로 도로 가장자리와 차의 윤곽을 봅니다.',
               '<strong>Camera View</strong>: 신호등과 차선의 <strong>색·모양</strong>을 봅니다. 한 장의 영상에서 각 픽셀까지의 거리를 직접 재지는 않습니다.',
@@ -1938,7 +1938,7 @@
         badge: 'ACT 1 · STAGE 1 PHYSICS · #04 / 11',
         ref: 'Radar PDF p.7–17, 21–24, 35–37, 48–49',
         title: "반사와 Doppler",
-        subtitle: "정지 → 등속 접근 → 등속 이탈에서 수신 파형을 비교합니다.",
+        subtitle: "표적의 시선 방향 운동에 따라 수신 주파수와 파장이 달라집니다.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "정지 · 지연은 있어도 주기는 같다", text: "표적이 30 m 앞이면 전파의 왕복 시간은 약 200 ns입니다. 거리가 일정하면 위상 지연은 고정되고 수신·송신 주파수는 같습니다." },
           { accent: 'accent-emerald', num: '02', heading: "접근과 이탈 · 거리가 얼마나 빨리 바뀌나", text: "접근하면 수신 주파수가 올라가고 이탈하면 내려갑니다. 여기서 이탈은 양의 vᵣ, 음의 RF 도플러입니다. 화면의 파장 차이는 시각적으로 과장했습니다." },
@@ -1964,7 +1964,7 @@
         badge: 'ACT 1 · STAGE 2 HARDWARE ① · #05 / 11',
         ref: 'Radar PDF p.19–33, 35–38',
         title: "안테나와 반사 신호 세기",
-        subtitle: "Single Patch → Patch Array, 같은 조건에서 송신 전력만 1× → 2×.",
+        subtitle: "안테나의 지향성과 표적의 반사 특성이 수신 전력을 결정합니다.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "패치 16개 · 급전 포트 1개", text: "4×4 그림은 패치 16개가 한 RF 포트를 공유하는 송신 안테나 개념도입니다. 패치 개수와 #06의 TX/RX 채널 수는 다릅니다." },
           { accent: 'accent-emerald', num: '02', heading: "빔과 RCS · 같은 거리에서도 반사 세기가 다르다", text: "배열은 에너지를 특정 방향에 집중시킬 수 있습니다. 표적 반사 세기는 실제 면적뿐 아니라 모양·재질·방향에도 좌우됩니다." },
@@ -1993,7 +1993,7 @@
         badge: 'ACT 1 · STAGE 2 HARDWARE ② · #06 / 11',
         ref: 'Radar PDF p.40–45, 47, 50–52, 68–73',
         title: "FMCW와 beat frequency",
-        subtitle: "TX 시간 파형 → TX/RX 주파수–시간 → Mixer + LPF의 IF 파형.",
+        subtitle: "하나의 chirp를 시간 파형과 순간 주파수로 표현할 수 있고, TX와 RX의 차는 IF에 남습니다.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "왼쪽 · Chirp 1과 Chirp 2", text: "높이가 아니라 마루 간격이 달라집니다. 한 chirp 안에서 마루가 촘촘해지고, 다음 chirp가 낮은 주파수부터 다시 시작합니다." },
           { accent: 'accent-emerald', num: '02', heading: "가운데 · 가로 지연 τ와 세로 주파수 차 f<sub>b</sub>", text: "정지 표적에서 RX는 TX보다 늦습니다. 기울기가 같은 두 선을 같은 순간에 비교하면 일정한 차 주파수 f<sub>b</sub>=bτ가 나옵니다. 이동 표적에는 도플러 항도 섞입니다." },
@@ -2023,7 +2023,7 @@
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "Raw IF · 빠른 시간과 느린 시간", text: "가로는 한 chirp 안의 ADC 샘플, 세로는 chirp 번호입니다." },
           { accent: 'accent-emerald', num: '02', heading: "1D Range-FFT · 가로만 거리가 된다", text: "한 chirp 안의 IF 주파수 피크로 거리를 추정합니다. 세로축은 아직 chirp 번호이며, 다음 단계에 필요한 복소 위상을 유지합니다." },
-          { accent: 'accent-amber', num: '03', heading: "2D Range–Doppler · 같은 거리에서 시선속도 비교", text: "같은 거리 빈의 chirp 간 위상을 Doppler-FFT로 읽습니다. −20 → 0 → +20 m/s를 비교하면, 같은 거리·도플러 빈에서는 이 두 축만으로 구분하기 어렵다는 점이 보입니다." }
+          { accent: 'accent-amber', num: '03', heading: "2D Range–Doppler · 같은 거리에서 시선속도 비교", text: "같은 거리 빈의 chirp 간 위상을 Doppler-FFT로 읽습니다. 두 반사가 같은 거리·도플러 빈에 놓이면 이 두 축만으로 구분하기 어렵습니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-emerald">
@@ -2047,11 +2047,11 @@
         badge: 'ACT 1 · STAGE 3 DSP ② · #08 / 11',
         ref: 'Radar PDF p.85–90',
         title: "피크에서 표적 후보로, CFAR",
-        subtitle: "Fixed Threshold → 2D CA-CFAR · 합성 점수와 셀 수를 비교합니다.",
+        subtitle: "고정 문턱과 국소 배경에 따라 달라지는 문턱 · 합성 격자 예시.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "고정 문턱 · 같은 기준을 모든 셀에 적용", text: "배경이 높은 곳의 셀은 기준을 넘고, 배경이 낮은 곳의 약한 표적은 기준 아래에 남을 수 있습니다." },
           { accent: 'accent-emerald', num: '02', heading: "적응 문턱 · CUT → Guard → Training", text: "검사 셀(CUT) 바깥의 Training Cells로 국소 배경을 추정하고 α를 곱합니다. Guard Cells는 표적의 에너지가 그 추정에 섞이는 일을 줄입니다." },
-          { accent: 'accent-amber', num: '03', heading: "결과 읽기 · 셀 수와 실차 오경보율은 다르다", text: "이 예시는 α=1.75와 Guard ON에서 비교합니다. 표시된 카운트는 합성 격자에서 표적 영역 바깥의 기준 초과 셀 수입니다." }
+          { accent: 'accent-amber', num: '03', heading: "결과 읽기 · 셀 수와 실차 오경보율은 다르다", text: "표시된 카운트는 합성 격자에서 표적 영역 바깥의 기준 초과 셀 수입니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-emerald">
@@ -2074,7 +2074,7 @@
         badge: 'ACT 1 · STAGE 3 DSP ③ · #09 / 11',
         ref: 'Radar PDF p.92–110, 113–135',
         title: "안테나 간 위상 차이와 방향",
-        subtitle: "가상 배열 → 거리·방위각 지도 → 4D 점 · 알고리즘 실측 결과가 아닌 모식도.",
+        subtitle: "가상 배열을 이용한 방향 추정과 4D 점 표현 · 알고리즘의 실측 결과가 아닌 모식도.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "물리 안테나에서 가상 배열로", text: "TX 3 × RX 4는 채널 조합 12개입니다. 이 그림은 겹치지 않는 12개 가상 위치의 1D 예시이고, 고도각까지 보려면 다른 방향의 배열 정보가 필요합니다." },
           { accent: 'accent-emerald', num: '02', heading: "TDM 보정 · 공간 위상과 이동 위상 구분", text: "TX 사이 송신 시각 차에 물체가 움직이면 이동 위상이 섞입니다. DOA 곡선의 피크 이동은 보정 원리를 보여주는 모식도입니다." },
@@ -2102,11 +2102,11 @@
         badge: 'ACT 1 · STAGE 4 TRADEOFFS · #10 / 11',
         ref: 'Radar PDF p.55, 63–66, 73, 81–83, 111–112, 123',
         title: "대역폭과 거리 분해능",
-        subtitle: "대역폭, 같은 TX의 반복 간격, 배열 간격을 한 번에 하나씩 바꿉니다.",
+        subtitle: "대역폭, 동일 TX 반복 간격, 배열 간격에는 각각 다른 성능 절충이 있습니다.",
         blocks: [
-          { accent: 'accent-cyan', num: '01', heading: "BW 300 → 750 MHz · 거리 분해능과 IF 거리 한계", text: "램프 시간과 IF 상한을 고정하면 분해능 기준이 0.50 → 0.20 m로 좋아지지만, 이 시연의 IF 거리 한계는 250 → 100 m로 줄어듭니다. 실제 탐지 거리는 반사 세기와 SNR에도 좌우됩니다." },
-          { accent: 'accent-emerald', num: '02', heading: "2 TX → 4 TX · 같은 TX를 다시 보는 시간", text: "전체 chirp 시작 간격을 유지하고 TX 수를 늘리면 같은 TX의 관측 간격이 길어져 비모호 속도 범위가 줄어듭니다. 관측을 더 오래 모으면 속도 분해능이 좋아집니다." },
-          { accent: 'accent-amber', num: '03', heading: "소자 간격 0.50λ → 0.78λ · 분해능과 시야각", text: "같은 소자 수에서 간격을 넓히면 주엽은 좁아질 수 있지만 각도 모호성도 생깁니다. 화면의 각도 범위는 이상적 위상 기준으로, 실제 탐지 FOV와 다릅니다." }
+          { accent: 'accent-cyan', num: '01', heading: "대역폭 · 거리 분해능과 IF 거리 한계", text: "램프 시간과 IF 상한을 고정하면 분해능 기준이 0.50 → 0.20 m로 좋아지지만, 이 시연의 IF 거리 한계는 250 → 100 m로 줄어듭니다. 실제 탐지 거리는 반사 세기와 SNR에도 좌우됩니다." },
+          { accent: 'accent-emerald', num: '02', heading: "TDM 송신 채널 수 · 같은 TX를 다시 보는 시간", text: "전체 chirp 시작 간격을 유지하고 TX 수를 늘리면 같은 TX의 관측 간격이 길어져 비모호 속도 범위가 줄어듭니다. 관측을 더 오래 모으면 속도 분해능이 좋아집니다." },
+          { accent: 'accent-amber', num: '03', heading: "소자 간격 · 분해능과 시야각", text: "같은 소자 수에서 간격을 넓히면 주엽은 좁아질 수 있지만 각도 모호성도 생깁니다. 화면의 각도 범위는 이상적 위상 기준으로, 실제 탐지 FOV와 다릅니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-amber">
@@ -2129,7 +2129,7 @@
         badge: 'ACT 1 · STAGE 4 CHALLENGES · #11 / 11',
         ref: 'Radar PDF p.137–142',
         title: "다중 반사와 가짜 점",
-        subtitle: "직달·우회 경로 → 상호 간섭 → 송수신 누설 · 합성 예시.",
+        subtitle: "다중경로, 상호 간섭, 송수신 누설이 거리 스펙트럼에 미치는 영향 · 합성 예시.",
         blocks: [
           { accent: 'accent-cyan', num: '01', heading: "Multipath · 내 신호가 다른 길로 돌아온다", text: "파란색은 직달 왕복, 빨간색은 가드레일을 거친 왕복 경로입니다. 긴 경로를 직달 반사로 해석하면 실제 차량이 없는 위치에 허상이 생길 수 있습니다." },
           { accent: 'accent-emerald', num: '02', heading: "Mutual Interference · 다른 레이더 신호가 들어온다", text: "합성 예시에서 배경과 임계값이 올라가면 같은 보행자 피크가 검출 기준 아래로 갈 수 있습니다. 그래프는 실차 검출 성능 실험이 아닙니다." },
@@ -2847,7 +2847,7 @@
             accent: 'accent-emerald',
             num: '02 · ADVERSE WEATHER & LIGHTING MATRIX',
             heading: '짙은 안개(Rayleigh vs Mie) · 암흑 야간(Active vs Passive) · 터널 역광',
-            text: '하단 4대 환경과 센서 ON/OFF를 조합해 보세요.',
+            text: '조명과 시정에 따라 센서별로 확보할 수 있는 단서가 달라집니다.',
             list: [
               '<strong>상시 가드레일 Multipath Ghost</strong>: 도로변 금속 가드레일이 존재하므로 날씨·조명과 무관하게 Radar ON 시 항상 다중 반사 허상이 생기며, <strong>LiDAR/Camera 빈 공간 검증</strong>이 살아있을 때 기각됩니다.',
               '<strong>짙은 안개(D≈20µm)</strong>: Camera·LiDAR는 산란으로 시정이 무너지지만, <strong>Radar(λ≫D)는 감쇠 없이 투과</strong>해 전방 차량·보행자의 시선 상대속도(v_r)를 유지합니다.',
@@ -2858,7 +2858,7 @@
             accent: 'accent-violet',
             num: '03 · SAFETY-CRITICAL SENSOR FUSION',
             heading: '단일 센서 고장 모드를 상쇄하는 다중 물리 결합',
-            text: '우측 상단 진단 보드에서 개별 센서를 하나씩 꺼보며 어떤 상황에서 단일 센서 시스템이 치명적 미검출·오검출에 빠지는지 직접 검증할 수 있습니다.'
+            text: '단일 센서는 환경에 따라 미검출·오검출이 생길 수 있습니다. 화면은 센서별 단서가 서로 보완되는 경우를 설명하는 합성 예시입니다.'
           }
         ],
         drawerHtml: `
@@ -2952,7 +2952,6 @@
           <div class="story-block accent-emerald">
             <div class="story-num">STANFORD EE259 STUDY ROADMAP & LECTURE INDEX</div>
             <div class="story-heading">슬라이드별 스탠퍼드 원강의(YouTube &amp; PDF) 심화 복습 가이드</div>
-            <p class="story-text">하단 점프 버튼으로 원하는 Act의 첫 슬라이드로 즉시 이동해 다시 복습할 수 있습니다.</p>
           </div>
           <div class="math-box">
             • <strong>Act 0. 프롤로그 (#01–#03)</strong>: Lecture 1 · ee259_00_introduction.pdf (p.1–21)<br/>
