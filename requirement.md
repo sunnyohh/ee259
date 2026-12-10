@@ -279,14 +279,15 @@
 - **다룰 핵심 기술 내용**:
   1. **Step 1 — 단일 `Chirp` 내 `Range-FFT`를 통한 다중 타겟 거리 추정**:
      - 송신 선형 `chirp` $s_t(t) = e^{j2\pi(f_c + bt/2)t}$ (기울기 `slew rate` $b = B/T$)와 왕복 지연 $\tau = 2R/c$된 수신 `chirp`을 `Mixer`에서 곱한 `IF` 신호는 $s_{\text{IF}}(t) = \mu\alpha e^{j(2\pi \Delta f t + \phi(\tau))}$ 가 된다.
-     - 이때 **`beat frequency`** $\Delta f = f_t - f_d$ 에서 거리 항 $f_t = \frac{2bR}{c}$ (수 MHz)에 비해 `Doppler` 항 $f_d = -\frac{2v_r}{\lambda}$ (수십 kHz)는 1% 미만($|f_d| \ll f_t$)이므로 단일 `chirp` 내에서는 $\Delta f \approx \frac{2bR}{c}$ 가 성립한다.
+     - 이때 **`beat frequency`** $\Delta f = f_t - f_d$ 에서 거리 항 $f_t = \frac{2bR}{c}$ (수 MHz)에 비해 `Doppler` 항 $f_d = -\frac{2v_r}{\lambda}$ (수십 kHz 수준일 수 있음)가 해당 장면의 거리 항보다 충분히 작을 때($|f_d| \ll f_t$), 단일 `chirp` 내에서는 $\Delta f \approx \frac{2bR}{c}$ 가 성립한다.
      - 한 `chirp` 동안 `ADC`가 수집한 `fast-time` 샘플 $s_{\text{IF}}[m, n]$ ($0 \le n < N$)에 **1차 1D `N-point FFT` (`Range-FFT`)**를 취하면 각 타겟 거리 $\hat{R}_i = \frac{\Delta\hat{f}_i c}{2b}$ 위치의 주파수 빈 $\hat{k}_i$에 피크가 형성된다.
   2. **Step 2 — 다중 `Chirp` 프레임 간 위상 회전과 `Doppler-FFT`를 통한 속도 추정**:
      - 연속된 `chirp`들(주기 $T$) 사이에서 이동 타겟의 미세 거리 변화 $\Delta R = v_r T$는 주파수 빈 $\hat{k}_i$를 옮기지는 못하지만, 파장 $\lambda \approx 3.9\text{mm}$ 스케일에서 `IF` 신호의 초기 위상 $\phi(\tau_m) \approx \phi_0 - 2\pi f_d m T$ 를 **`chirp`마다 $\Delta\phi = -2\pi f_d T = \frac{4\pi v_r T}{\lambda}$ 씩 일정하게 회전**시킨다.
-     - 한 프레임($M$개 연속 `chirp`, `slow-time` 인덱스 $0 \le m < M$)의 `Range-FFT` 결과 행렬에서 고정된 거리 빈마다 $m$축 방향으로 **2차 1D `M-point FFT` (`Doppler-FFT`)**를 수행하면 $S_{\text{IF}}[l, k] = \text{FFT}_{m,n}\{s_{\text{IF}}[m, n]\}$ 인 **`Range-Doppler map`**이 완성되며, 피크 인덱스 $\hat{l}_i$로부터 상대 속도 $\hat{v}_{ri} = -\frac{\lambda \hat{l}_i}{2 M T}$ 가 추정된다(동일 거리에 있는 정지 가드레일과 주행 차량이 속도 축에서 완벽히 분리됨).
+     - 한 프레임($M$개 연속 `chirp`, `slow-time` 인덱스 $0 \le m < M$)의 `Range-FFT` 결과 행렬에서 고정된 거리 빈마다 $m$축 방향으로 **2차 1D `M-point FFT` (`Doppler-FFT`)**를 수행하면 $S_{\text{IF}}[l, k] = \text{FFT}_{m,n}\{s_{\text{IF}}[m, n]\}$ 인 **`Range-Doppler map`**이 완성되며, 피크 인덱스 $\hat{l}_i$로부터 상대 속도 $\hat{v}_{ri} = \frac{\lambda \hat{l}_i}{2 M T}$ 가 추정된다(TX × conj(RX), 이탈 속도 양수; 동일 거리에서 방사속도 차이가 실제 도플러 분해능에 비해 충분할 때 분리 가능; 방사속도 0이면 도플러 축만으로 정지 클러터와 구분되지 않음).
   3. *(비교 알고리즘)* **`PMCW`에서의 거리·속도 `DSP` 파이프라인**:
      - `Range-FFT` 대신 송신 코드 복제본 $s[n]$과의 **디지털 순환 상관(`cyclic correlation`, $R_{ss_{\text{IF}}}[n]$)** 피크 지연 인덱스로 거리를 구하고, 서브프레임 내 $L$개 코드워드 평균(`SNR` 향상) 후 $K$개 서브프레임 축으로 1D `Doppler-FFT`를 수행해 동일한 형태의 `Range-Doppler map`을 얻는다.
 - **Three.js 3D 씬 구성 및 인터랙션 (`Interactive 2D Range-Doppler FFT Pipeline Lab`)**:
+  - 피크와 축의 변화를 보여주는 **교육용 모식도**로 표시한다. 실제 IF 샘플로부터 계산된 FFT 출력이나 실측 데이터로 제시하지 않는다.
   - **좌측 (`Fast-Time` & `Slow-Time` 원시 신호 뷰)**: `TX/RX chirp` 시간-주파수 차이와 함께 $M \times N$ 원시 샘플 격자에서 각 행(`fast-time` 정현파 주파수 $\Delta f$)과 열(`slow-time` 복소 페이저 위상 회전 나선 `Phasor Helix`)이 동시에 움직인다.
   - **우측 (단계별 3D 행렬/스펙트럼 변환 뷰)**:
     - `[1. Raw IF (ADC Samples)]`: 시간 영역 `Fast-time(n) × Slow-time(m)` **2D `ADC Samples` 행렬** $s_{\text{IF}}[m, n]$ 표시.
@@ -307,18 +308,18 @@
   2. **`Fixed Thresholding` (고정 임계값)의 근본적 한계**:
      - 맵 전체에 단일 상수 임계값 $P_{\text{fixed}}$를 적용하면, 실제 주행 중 거리별 감쇠·노면 상태·기상 변화로 배경 노이즈 바닥(`noise floor`)이 달라질 때 근거리 클러터에서 오경보가 다량 발생하거나 원거리 약신호 타겟이 임계값 아래로 묻힌다.
   3. **`CFAR (Constant False Alarm Rate)` 적응형 임계값 알고리즘**:
-     - 사전 잡음 통계를 알 필요 없이, **검사 대상 셀(`CUT`: Cell Under Test)을 둘러싼 주변 셀들의 평균 진폭으로부터 국소 배경 잡음 수준을 실시간 추정**하여 셀마다 적응형 임계값 $P_{\text{CFAR}}[l, k]$를 산출한다.
+     - 사전 잡음 통계를 알 필요 없이, **검사 대상 셀(`CUT`: Cell Under Test)을 둘러싼 주변 Training Cell의 평균 전력으로부터 국소 배경 잡음 수준을 실시간 추정**하여 셀마다 적응형 임계값 $P_{\text{CFAR}}[l, k]$를 산출한다.
      - **윈도우 구조와 3대 파라미터**:
        - **`Guard Cells` ($n_G$)**: `CUT` 바로 인접한 상하좌우 완충 영역으로, 타겟 자체의 퍼진 피크 에너지가 잡음 평균에 유입되어 임계값을 부당하게 끌어올리는 현상(`self-masking`)을 막는다.
        - **`Training Cells` ($n_T$)**: `Guard Cells` 바깥 고리 영역으로, 순수 주변 잡음/클러터 에너지를 평균 내는 참조 셀들이다.
-       - **스케일 계수 (`Threshold Gain` $\alpha$)**: 추정된 잡음 평균에 곱해 목표 오경보율을 설정하는 상수(레일리 잡음 분포 하에서 배경 전력과 무관하게 일정한 오경보율 보장).
+       - **스케일 계수 (`Threshold Gain` $\alpha$)**: 추정된 잡음 평균에 곱해 목표 오경보율을 설정하는 상수(이론적 오경보율은 배경 잡음 모델과 임계값 보정 조건이 맞을 때 적용; 이 예제는 이를 검증하지 않음).
 - **Three.js 3D 씬 구성 및 인터랙션 (`3D Range-Doppler Terrain & Sliding 2D CFAR Detector`)**:
   - 근거리 클러터 경사면, 강한 차량 피크, 원거리 약한 보행자 피크가 공존하는 3D `Range-Doppler` 진폭 지형 위에 반투명 임계값 표면이 렌더링된다.
-  - **`[Fixed Threshold]` ↔ `[2D CA-CFAR]` 전환 및 파라미터(`n_G`, `n_T`, `α`) 슬라이더**:
-    - 고정 임계값 평면에서는 높이 조절만으로 오검출 제거와 보행자 검출을 양립시킬 수 없음을 확인한다.
+  - **`[Fixed Threshold]` ↔ `[2D CA-CFAR]` 전환, Guard ON/OFF 및 `α` 조정**:
+    - 기본 고정 문턱과 기본 적응형 문턱을 **합성 맵**에서 비교한다. 표적 영역 밖 문턱 초과 셀은 실차 오경보율이 아니다. 기본 α=1.75에서 Guard OFF를 보행자 미검출 사례로 사용하지 않는다.
     - `2D CFAR` 전환 시 적색 `CUT` · 황색 `Guard Ring` · 청록 `Training Window` 커널이 **좌측 상단(`1행 1열`)에서 우측 끝으로 이동 → 한 행 아래로 이동 후 좌측 끝으로 이동하는 지그재그(`Boustrophedon`) 스캔 경로로 전체 2D `Range-Doppler` 평면을 빠짐없이 통과**하며(`⏸ 스캔 정지` / `▶ 스캔 재개` 및 `↺ 좌상단부터 다시 스캔` 컨트롤 지원), 지나간 자리마다 국소 노이즈 굴곡을 따라가는 동적 임계값 곡면을 활성화하고 실제 타겟 피크를 검출 마커로 추출하는 과정을 시연한다.
 - **심화 원리 · 수식 레이어**:
-  - 가우시안/레일리 잡음 임계값 통계식 및 1D/2D `CFAR` 임계값 계산 수식 $P_{\text{CFAR}}[l, n] = \frac{\alpha}{(2(n_G+n_T)+1)^2 - (2n_G+1)^2}\sum_{[l,n]\in\text{Training}}\|S_{\text{IF}}[l, n]\|$ 수록.
+  - 가우시안/레일리 잡음 임계값 통계식 및 1D/2D `CFAR` 임계값 계산 수식 $P_{\text{CFAR}}[l,n] = \frac{\alpha}{(2(n_G+n_T)+1)^2 - (2n_G+1)^2}\sum_{[l',n']\in\text{Training}} |S_{\text{IF}}[l',n']|^2$ 수록.
 
 ---
 
@@ -361,10 +362,10 @@
      - 가상 소자 수 $P$가 고정된 상태에서 개구면을 키우려 소자 간격 $d$를 $\lambda/2$보다 넓히면 각도 해상도는 좋아지지만 `FOV`가 $180^\circ$ 미만으로 좁아지며 격자 로브(`grating lobe` 허상 각도)가 발생한다.
   4. **아키텍처(`FMCW` vs `PMCW`) 및 실무 주행 모드(`Long / Medium / Short Range`) 파라미터 설계**:
      - **`FMCW` vs `PMCW`**: 동일 성능 기준 `PMCW`는 10~100배 빠른 `ADC`와 많은 `DSP` 자원이 필요한 대신 아날로그 회로가 단순하고 간섭 내성·`Fast-time CDM` 확장에 유리하다.
-     - **상용 `77GHz` Radar 주행 시나리오별 최적 타협점**([ee259_04_radar.pdf](./ee259_04_radar.pdf) p.65): 고속도로 장거리용 **`Long Range` (`250m`, 해상도 `0.5m`, `±92km/h`, 낮은 $b$·빠른 $f_s$)** vs 도심 주차·근접용 **`Short Range` (`62m`, 고해상도 `0.2m`, 넓은 $B=750\text{MHz}$·낮은 $f_s$)** 프리셋 비교.
+     - **강의 자료의 77 GHz 모드 예시**([ee259_04_radar.pdf](./ee259_04_radar.pdf) p.65): Long 250 m, Medium 138 m, Short 62 m는 별도 파라미터 조합의 예시다. 아래 HTML의 고정 ramp·고정 IF 모델 수치와 동일하게 취급하지 않는다.
 - **Three.js 3D 씬 구성 및 인터랙션 (`Interactive Radar Design Tradeoff Cockpit`)**:
   - 3D 차량 전방의 **탐지 부채꼴 볼륨(최대 거리 $R_{\max}$ × 시야각 `FOV` × 거리/각도 격자 셀 크기 $\Delta R, \Delta\theta$)**과 우측 **속도 측정 게이지($|v_{r,\max}|, v_{r,\min}$)**가 실시간 연결된 인터랙티브 설계 대시보드 구현.
-  - 사용자가 `[Long Range 모드]` / `[Medium Range 모드]` / `[Short Range 모드]` 프리셋을 누르거나 `Chirp Slew Rate (b)`, `Chirp Duration (T)`, `TX 안테나 수 (N_TX)`, `소자 간격 (d/λ)` 슬라이더를 조작하면 3D 감지 볼륨의 사거리·폭·격자 조밀도·최대 비모호 속도가 상충적으로 변하는 모습을 즉시 체감한다.
+  - HTML 프리셋은 대역폭 **300 / 540 / 750 MHz**만 바꾸는 예시다. 모델의 유효 IF 거리 상한 **250 / 139 / 100 m**와 이론적 거리 분해능을 표시하되, 실측 탐지 거리로 읽지 않는다. 발표에서는 Long에서 BW만 300 → 750 MHz로 바꾸고 TX 수와 소자 간격은 유지한다. TX 수와 소자 간격은 별도 조작으로 비교한다.
 - **심화 원리 · 수식 레이어**:
   - 4대 `Tradeoff` 수식 요약표, [ee259_04_radar.pdf](./ee259_04_radar.pdf) p.65(`FMCW` 단/중/장거리 15개 파라미터 표), p.82(`PMCW` 설정표), p.135(`TDM · FDM · Slow/Fast CDM` 복잡도 비교표) 수록.
 

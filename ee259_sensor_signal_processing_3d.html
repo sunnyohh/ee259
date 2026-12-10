@@ -2043,7 +2043,7 @@
         badge: 'ACT 1 · STAGE 3 DSP ① · #07 / 11',
         ref: 'ee259_04_radar.pdf p.50–62, 69–80 · Lec 12',
         title: 'DSP 파이프라인 ① 거리·속도 추정: FMCW 2D Range-Doppler FFT',
-        subtitle: '[Stage 3 · 신호처리 ①] ADC 원시 행렬에서 두 번의 FFT로 다중 타겟의 거리와 속도를 분리하는 원리',
+        subtitle: '[Stage 3 · 신호처리 ①] 교육용 모식도 · 실제 ADC 샘플을 FFT한 결과가 아닙니다',
         blocks: [
           {
             accent: 'accent-cyan',
@@ -2055,7 +2055,7 @@
             accent: 'accent-emerald',
             num: '02 · STEP 2: SLOW-TIME DOPPLER-FFT → RANGE-DOPPLER MAP',
             heading: '연속 M개 Chirp 간 위상 회전(Δφ)을 2차 FFT해 Range-Doppler Map 완성',
-            text: '연속 <code class="term">chirp</code> 사이 수 mm의 이동은 초기 위상을 <strong>Δφ = -4π v_r T / λ</strong>씩 회전시킵니다. <strong>Range Profile</strong>의 각 거리 빈에서 M개 <code class="term">chirp</code>(<code class="term">slow-time</code> m축) 방향으로 <strong>2차 Doppler-FFT</strong>를 수행하면 비로소 <strong>Range-Doppler Map</strong> S_IF[l, k]가 완성됩니다.'
+            text: '송신 신호에 수신 신호의 켤레를 곱하는 이 예에서는 <code class="term">chirp</code> 사이의 거리 변화에 따라 초기 IF 위상이 <strong>Δφ = +4π v_r T / λ</strong>씩 바뀝니다. <strong>Range Profile</strong>의 각 거리 빈에서 M개 <code class="term">chirp</code>(<code class="term">slow-time</code> m축) 방향으로 <strong>2차 Doppler-FFT</strong>를 수행하면 비로소 <strong>Range-Doppler Map</strong> S_IF[l, k]가 완성됩니다.'
           },
           {
             accent: 'accent-violet',
@@ -2075,7 +2075,7 @@
               s_IF[m, n] = μ Σ_{i=1}^K α_i e^{j2π Δf_i n T_s} e^{jφ_{0i}} e^{-j2π f_{di} m T}<br/><br/>
             • <strong>2D FFT</strong>: S_IF[l, k] = FFT_m { FFT_n { s_IF[m, n] } } = Σ R̃_i[k] D̃_i[l]<br/>
             • <strong>Range Estimate</strong>: R̂_i = (k̂_i f_s c) / (2 N b)<br/>
-            • <strong>Velocity Estimate</strong>: v̂_ri = -(λ l̂_i) / (2 M T) = -(λ l̂_i) / (2 T_F)
+            • <strong>Velocity Estimate</strong>: v̂_ri = (λ l̂_i) / (2 M T) = (λ l̂_i) / (2 T_F) (TX × conj(RX), 이탈 v_r &gt; 0)
           </div>
         `
       },
@@ -2084,7 +2084,7 @@
         badge: 'ACT 1 · STAGE 3 DSP ② · #08 / 11',
         ref: 'ee259_04_radar.pdf p.84–90 · Lec 13',
         title: 'DSP 파이프라인 ② 적응형 표적 검출: Fixed Threshold vs CFAR',
-        subtitle: '[Stage 3 · 신호처리 ②] 요동치는 노이즈와 지면 Clutter 속에서 일정 오경보율로 진성 피크만 추출하기',
+        subtitle: '[Stage 3 · 신호처리 ②] 합성 격자 예제 · 임계값 비교이며 실측 성능이나 오경보율 평가가 아닙니다',
         blocks: [
           {
             accent: 'accent-rose',
@@ -2096,7 +2096,7 @@
             accent: 'accent-emerald',
             num: '02 · ADAPTIVE CA-CFAR ALGORITHM',
             heading: '주변 셀로부터 국소 잡음 바닥을 실시간 추정하는 CFAR',
-            text: '<code class="term">CFAR</code>(Constant False Alarm Rate)는 검사 대상 셀(<code class="term">CUT</code>) 주변 셀들의 평균 전력에 배율 <strong>α</strong>를 곱해 셀마다 맞춤형 임계값 <strong>P_CFAR[l, k]</strong>를 계산합니다. 레일리 잡음 분포에서 배경 전력과 무관하게 일정한 오경보율을 유지합니다.'
+            text: '<code class="term">CFAR</code>(Constant False Alarm Rate)는 검사 대상 셀(<code class="term">CUT</code>) 주변 셀들의 평균 전력에 배율 <strong>α</strong>를 곱해 셀마다 맞춤형 임계값 <strong>P_CFAR[l, k]</strong>를 계산합니다. 목표 오경보율은 균질한 배경 등 통계 가정에 맞춰 α를 정할 때의 이론적 의미이며, 아래 합성 예제는 오경보율 평가가 아닙니다.'
           },
           {
             accent: 'accent-amber',
@@ -2109,14 +2109,14 @@
           <div class="story-block accent-emerald">
             <div class="story-num">2D CA-CFAR FORMULATION (EE259 RADAR P.86–90)</div>
             <div class="story-heading">Cell-Averaging CFAR 임계값 수식</div>
-            <p class="story-text">사전 노이즈 통계 정보 없이도 각 셀 주변 윈도우 평균만으로 동적 임계 표면을 형성합니다.</p>
+            <p class="story-text">아래는 전력 기반 CA-CFAR의 일반식입니다. 화면은 전력을 흉내 낸 합성 격자 점수에 같은 임계값 구조를 적용한 예제입니다.</p>
           </div>
           <div class="math-box">
-            • <strong>Detection Rule</strong>: ‖S_IF[l, n]‖ &gt; P_CFAR[l, n]<br/>
+            • <strong>Detection Rule</strong>: Z[l,n] = |S_IF[l,n]|², 검출 조건 Z[l,n] &gt; P_CFAR[l,n]<br/>
             • <strong>Total Window Area</strong>: (2(n_G + n_T) + 1)²<br/>
             • <strong>CUT + Guard Area</strong>: (2n_G + 1)²<br/>
             • <strong>2D CFAR Threshold</strong>:<br/>
-              P_CFAR[l, n] = [ α / ((2(n_G + n_T) + 1)² - (2n_G + 1)²) ] × Σ_{[l,n] ∈ Training} ‖S_IF[l, n]‖
+              P_CFAR[l, n] = [ α / ((2(n_G + n_T) + 1)² - (2n_G + 1)²) ] × Σ_{[l,n] ∈ Training} Z[l,n]
           </div>
         `
       },
@@ -2184,14 +2184,14 @@
             accent: 'accent-emerald',
             num: '03 · PRACTICAL PRESETS & FMCW VS PMCW',
             heading: '상용 77GHz 단/중/장거리 모드 타협점과 아키텍처 선택',
-            text: '상용 트랜시버(예: AWR2243)는 주행 상황에 맞춰 <strong>Long Range(250m, ΔR=0.5m)</strong>와 <strong>Short Range(62m, ΔR=0.2m)</strong> 파라미터를 동적 구성합니다. <code class="term">PMCW</code>는 간섭에 강하나 10~100배 빠른 ADC 전력/비용 부담이 따릅니다.'
+            text: '화면은 <strong>chirp ramp 30 µs, 유효 IF 상한 약 16.67 MHz</strong>를 고정해 대역폭만 비교하는 교육용 계산입니다. 300 MHz와 750 MHz의 모델상 IF 거리 상한은 각각 250 m, 100 m이며, 아래 강의 참고표의 62 m는 별도 하드웨어 설정입니다. <code class="term">PMCW</code>는 간섭에 강하나 10~100배 빠른 ADC 전력/비용 부담이 따릅니다.'
           }
         ],
         drawerHtml: `
           <div class="story-block accent-amber">
             <div class="story-num">77GHz COMMERCIAL CONFIGURATIONS (EE259 RADAR P.65, 82, 135)</div>
             <div class="story-heading">SISO/MIMO FMCW 주행 시나리오별 실제 설계 파라미터</div>
-            <p class="story-text">Chirp 비선형 구간 회피용 ADC 게이팅 및 Idle time T_id(T_eff = T + T_id)를 반영한 상용 설정표입니다.</p>
+            <p class="story-text">강의 참고 설정표입니다. 아래 설정은 모드마다 ramp 시간과 샘플링 조건을 함께 바꾸므로, 이를 고정하는 화면의 교육용 모델과 수치가 다릅니다.</p>
           </div>
           <div class="math-box">
             • <strong>Long Range</strong>: b=10 MHz/µs, T=30µs, B=300MHz, f_s=16.7Ms/s → <strong>R_max=250m, ΔR=0.50m, ±92km/h</strong><br/>
@@ -6005,7 +6005,7 @@
       s07HelixGroup.add(arr);
       s07PhasorArrows.push(arr);
     }
-    s07HelixGroup.add(makeLabel('Slow-Time Chirp 위상 회전 나선 (Δφ = -4π v_r T / λ)', 'cyan', [0, 2.65, 0]));
+    s07HelixGroup.add(makeLabel('Slow-Time Chirp 위상 회전 나선 (Δφ = +4π v_r T / λ)', 'cyan', [0, 2.65, 0]));
 
     const s07MapGroup = new THREE.Group();
     s07MapGroup.position.set(4.5, -2.9, 0);
@@ -6033,7 +6033,7 @@
     const _tmpHelixDir = new THREE.Vector3();
     function updateSlide07Geometry(phaseAnim = 0) {
       const tipAttr = s07HelixTipGeo.getAttribute('position');
-      const dPhiPerChirp = (-s07State.targetVr / 25) * 0.85;
+      const dPhiPerChirp = (s07State.targetVr / 25) * 0.85; // Illustrative phase, not sampled IF.
       for (let m = 0; m < HELIX_M; m++) {
         const zPos = (m / (HELIX_M - 1) - 0.5) * 7.6;
         const ang = m * dPhiPerChirp + phaseAnim;
@@ -6382,11 +6382,11 @@
       guardBandMesh.visible = s08State.useGuard;
 
       lblCfarCar.element.className = `label-3d ${carDetected ? 'emerald' : 'rose'}`;
-      lblCfarCar.element.innerHTML = carDetected ? '중거리 차량: 검출 성공 (TP)' : '중거리 차량: 미검출 (FN)';
+      lblCfarCar.element.innerHTML = carDetected ? '합성 차량: 검출' : '합성 차량: 임계값 미초과';
       lblCfarPed.element.className = `label-3d ${pedDetected ? 'emerald' : 'rose'}`;
-      lblCfarPed.element.innerHTML = pedDetected ? '원거리 보행자: 검출 성공 (TP)' : '원거리 보행자: 미검출! (Self-Masking / 임계 초과 실패)';
+      lblCfarPed.element.innerHTML = pedDetected ? '합성 보행자: 검출' : '합성 보행자: 임계값 미초과';
       lblCfarClutter.element.className = `label-3d ${faCount > 0 ? 'rose' : 'cyan'}`;
-      lblCfarClutter.element.innerHTML = faCount > 0 ? `근거리 Clutter 오검출: ${faCount}건 발생!` : '근거리 Clutter 오검출: 0건 (완벽 억제)';
+      lblCfarClutter.element.innerHTML = `합성 표적 영역 밖 임계값 초과: ${faCount}셀`;
 
       s08Stats = { carDet: carDetected, pedDet: pedDetected, falseAlarms: faCount };
       updateSlide08ScanColors();
@@ -6782,6 +6782,13 @@
     group10.visible = false;
     scene.add(group10);
 
+    const S10_BW_PRESET_MHZ = { long: 300, med: 540, short: 750 };
+    const S10_C = 3e8;
+    const S10_RAMP_S = 30e-6;
+    const S10_IF_LIMIT_HZ = 50e6 / 3;
+    const S10_CHIRP_PERIOD_S = 40e-6;
+    const S10_LAMBDA_M = S10_C / 77e9;
+    const s10IfRangeMeters = (bwMHz) => Math.round(S10_C * S10_IF_LIMIT_HZ / (2 * (bwMHz * 1e6 / S10_RAMP_S)));
     const s10State = {
       preset: 'long', // 'long' | 'med' | 'short' | 'custom'
       bwMHz: 300,
@@ -6819,11 +6826,11 @@
         if (ch.geometry) ch.geometry.dispose();
       }
       const dR = (3e8 / (2 * s10State.bwMHz * 1e6));
-      const rMaxMeters = Math.round(250 * (300 / s10State.bwMHz));
+      const rMaxMeters = s10IfRangeMeters(s10State.bwMHz);
       const sinMax = Math.min(1.0, 1 / (2 * s10State.dOverLambda));
       const fovDeg = Math.round(2 * Math.asin(sinMax) * 180 / Math.PI);
       const dThetaDeg = (1 / (12 * s10State.dOverLambda) * 180 / Math.PI).toFixed(2);
-      const vMaxKmh = Math.round((276 / s10State.ntx) * (300 / Math.max(300, s10State.bwMHz * 0.79)));
+      const vMaxKmh = Math.round(3.6 * S10_LAMBDA_M / (4 * s10State.ntx * S10_CHIRP_PERIOD_S));
 
       const radVis = THREE.MathUtils.clamp((rMaxMeters / 250) * 16.5, 4.2, 18.5);
       const fovRad = (fovDeg * Math.PI) / 180;
@@ -6853,12 +6860,12 @@
       ctx.fillStyle = '#081121'; ctx.fillRect(0, 0, 520, 300);
       ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(10, 10, 500, 280);
       ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 16px monospace';
-      ctx.fillText('77GHz RADAR PERFORMANCE TRADEOFF METRICS', 26, 40);
+      ctx.fillText('77GHz TRADEOFF · EDUCATIONAL MODEL', 26, 40);
 
       const rows = [
         ['Chirp Bandwidth (B)', `${s10State.bwMHz} MHz`, '#e2e8f0'],
         ['Range Resolution (ΔR = c/2B)', `${dR.toFixed(2)} m`, '#34d399'],
-        ['Max Range (R_max = f_s c / 2b)', `${rMaxMeters} m`, '#38bdf8'],
+        ['IF Range Limit (c f_IF,max / 2b)', `${rMaxMeters} m`, '#38bdf8'],
         ['TDM Max Velocity (|v_max| ∝ 1/N_TX)', `±${vMaxKmh} km/h (N_TX=${s10State.ntx})`, vMaxKmh < 60 ? '#fb7185' : '#fbbf24'],
         ['Unambiguous FOV & Δθ', `${fovDeg}° / Δθ ≈ ${dThetaDeg}°`, hasGrating ? '#fb7185' : '#34d399']
       ];
@@ -6879,9 +6886,7 @@
 
     function applySlide10Preset(p) {
       s10State.preset = p;
-      if (p === 'long') { s10State.bwMHz = 300; s10State.ntx = 3; s10State.dOverLambda = 0.50; }
-      else if (p === 'med') { s10State.bwMHz = 540; s10State.ntx = 3; s10State.dOverLambda = 0.50; }
-      else if (p === 'short') { s10State.bwMHz = 750; s10State.ntx = 4; s10State.dOverLambda = 0.50; }
+      s10State.bwMHz = S10_BW_PRESET_MHZ[p]; // Change bandwidth only; preserve TX and spacing.
       setGroupLabelsVisible(group10, true);
       rebuildSlide10Tradeoff();
       renderBottomControls();
@@ -11513,14 +11518,14 @@
         // Slide #07: DSP 1 (ADC Samples -> Range Profile -> Range-Doppler Map)
         bar.innerHTML = `
           <div class="btn-group">
-            <span class="ctrl-label">DSP 단계:</span>
+            <span class="ctrl-label">DSP 단계 · 교육용 모식도:</span>
             <button class="mode-btn ${s07State.step === 'raw' ? 'active' : ''}" data-s07-step="raw">1. Raw IF (ADC Samples)</button>
             <button class="mode-btn ${s07State.step === '1dfft' ? 'active-amber' : ''}" data-s07-step="1dfft">2. 1D FFT → Range Profile</button>
             <button class="mode-btn ${s07State.step === '2dfft' ? 'active-emerald' : ''}" data-s07-step="2dfft">3. 2D FFT → Range-Doppler Map</button>
             <button class="mode-btn ${s07State.step === 'pmcw' ? 'active' : ''}" data-s07-step="pmcw">비교: PMCW 상관+FFT</button>
           </div>
           <div class="slider-wrap" style="max-width:320px;">
-            <span class="ctrl-label">타겟 속도 v_r:</span>
+            <span class="ctrl-label">타겟 방사속도 v_r:</span>
             <input type="range" class="wl-range" id="s07-vr" min="-24" max="24" step="1" value="${s07State.targetVr}" />
             <span class="wl-readout" style="min-width:90px;">${s07State.targetVr} m/s</span>
           </div>
@@ -11545,7 +11550,7 @@
           </div>
           ${s08State.mode === 'cfar' ? `
             <div class="btn-group">
-              <button class="mode-btn ${s08State.useGuard ? 'active-amber' : ''}" id="btn-s08-guard">Guard Cells: ${s08State.useGuard ? 'ON (정상)' : 'OFF (Self-Masking 체험)'}</button>
+              <button class="mode-btn ${s08State.useGuard ? 'active-amber' : ''}" id="btn-s08-guard">Guard Cells: ${s08State.useGuard ? 'ON' : 'OFF (임계값 변화 비교)'}</button>
               <button class="mode-btn ${s08State.paused ? 'active-rose' : ''}" id="btn-s08-pause">${s08State.paused ? '▶ 스캔 재개' : '⏸ 스캔 정지'}</button>
               <button class="mode-btn" id="btn-s08-rescan">↺ 좌상단부터 다시 스캔</button>
             </div>
@@ -11554,6 +11559,7 @@
         bar.querySelectorAll('[data-s08-mode]').forEach((b) => b.addEventListener('click', () => {
           s08State.mode = b.dataset.s08Mode;
           s08State.gain = s08State.mode === 'cfar' ? 1.75 : 2.05;
+          s08State.useGuard = true; // Return to reproducible preset.
           applySlide08State(s08State.mode === 'cfar');
         }));
         document.getElementById('s08-gain').addEventListener('input', (e) => {
@@ -11594,10 +11600,10 @@
         // Slide #10: Stage 4 Tradeoffs Cockpit
         bar.innerHTML = `
           <div class="btn-group">
-            <span class="ctrl-label">77GHz 프리셋:</span>
-            <button class="mode-btn ${s10State.preset === 'long' ? 'active' : ''}" data-s10-pre="long">Long Range (250m)</button>
-            <button class="mode-btn ${s10State.preset === 'med' ? 'active' : ''}" data-s10-pre="med">Medium (138m)</button>
-            <button class="mode-btn ${s10State.preset === 'short' ? 'active-emerald' : ''}" data-s10-pre="short">Short Range (62m · ΔR=0.2m)</button>
+            <span class="ctrl-label">대역폭 프리셋 · 교육용 모델:</span>
+            <button class="mode-btn ${s10State.preset === 'long' ? 'active' : ''}" data-s10-pre="long">Long (${s10IfRangeMeters(S10_BW_PRESET_MHZ.long)} m)</button>
+            <button class="mode-btn ${s10State.preset === 'med' ? 'active' : ''}" data-s10-pre="med">Medium (${s10IfRangeMeters(S10_BW_PRESET_MHZ.med)} m)</button>
+            <button class="mode-btn ${s10State.preset === 'short' ? 'active-emerald' : ''}" data-s10-pre="short">Short (${s10IfRangeMeters(S10_BW_PRESET_MHZ.short)} m · ΔR=0.20 m)</button>
           </div>
           <div class="slider-wrap" style="max-width:250px;">
             <span class="ctrl-label">BW (B):</span>
@@ -12445,15 +12451,14 @@
             <span class="status-v good">Fast-time 주파수(Δf ≈ 2bR/c) → 거리 / Slow-time 위상 회전(Δφ) → 속도</span>
           </div>
           <div class="status-cell">
-            <span class="status-k">현재 타겟 속도 상태</span>
-            <span class="status-v">v_r = ${s07State.targetVr} m/s → 동일 거리(R) 정지 클러터와 속도 축에서 완벽 분리</span>
+            <span class="status-k">현재 방사속도 (모식도)</span>
+            <span class="status-v">v_r = ${s07State.targetVr} m/s · ${s07State.targetVr === 0 ? '동일 거리의 정지 클러터와 같은 도플러 빈에 겹칩니다.' : '방사속도 차이가 도플러 분해능보다 충분히 크면 분리할 수 있습니다.'}</span>
           </div>
         `;
       } else if (currentSlideIdx === 7) {
-        const ok = s08Stats.carDet && s08Stats.pedDet && s08Stats.falseAlarms === 0;
         strip.innerHTML = `
           <div class="status-cell">
-            <span class="status-k">Stage 3 · DSP ② 검출 방식</span>
+            <span class="status-k">Stage 3 · DSP ② 합성 격자 검출</span>
             <span class="status-v">${s08State.mode === 'cfar' ? `2D CA-CFAR (Guard: ${s08State.useGuard ? 'ON' : 'OFF'}, α=${s08State.gain.toFixed(2)})` : `Fixed Threshold (고정 기준선 P=${s08State.gain.toFixed(2)})`}</span>
           </div>
           <div class="status-cell">
@@ -12461,8 +12466,8 @@
             <span class="status-v ${s08Stats.carDet && s08Stats.pedDet ? 'good' : 'warn'}">차량: ${s08Stats.carDet ? '검출' : '실패'} · 원거리 보행자: ${s08Stats.pedDet ? '검출' : '미검출!'}</span>
           </div>
           <div class="status-cell">
-            <span class="status-k">오경보 (False Positives)</span>
-            <span class="status-v ${ok ? 'good' : 'warn'}">근거리 Clutter 오검출 ${s08Stats.falseAlarms}건 ${ok ? '(최적 적응 검출 달성!)' : ''}</span>
+            <span class="status-k">합성 예제 · 표적 영역 밖</span>
+            <span class="status-v ${s08Stats.falseAlarms ? 'warn' : 'good'}">임계값 초과 ${s08Stats.falseAlarms}셀 (실측 오경보율 아님)</span>
           </div>
         `;
       } else if (currentSlideIdx === 8) {
@@ -12485,11 +12490,11 @@
         strip.innerHTML = `
           <div class="status-cell">
             <span class="status-k">Stage 4 · 거리 Tradeoff</span>
-            <span class="status-v">B = ${s10State.bwMHz}MHz → ΔR = ${dR}m 향상 시 고정 ADC 기준 R_max 감소</span>
+            <span class="status-v">B = ${s10State.bwMHz} MHz · ΔR = ${dR} m · IF 거리 상한 ${s10IfRangeMeters(s10State.bwMHz)} m (합성 모델, 실측 탐지 거리 아님)</span>
           </div>
           <div class="status-cell">
             <span class="status-k">TDM 속도 Tradeoff</span>
-            <span class="status-v ${s10State.ntx >= 8 ? 'warn' : 'good'}">N_TX = ${s10State.ntx}개 → 최대 비모호 속도 |v_r,max|가 1/${s10State.ntx}로 축소</span>
+            <span class="status-v ${s10State.ntx >= 8 ? 'warn' : 'good'}">N_TX = ${s10State.ntx} · 고정 chirp 반복 간격 40 µs에서 비모호 속도 상한은 1/N_TX에 비례</span>
           </div>
           <div class="status-cell">
             <span class="status-k">각도 · FOV Tradeoff</span>
