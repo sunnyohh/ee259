@@ -1788,7 +1788,7 @@
       {
         id: '01',
         badge: 'ACT 0 · SLIDE #01 / 11',
-        ref: 'Introduction PDF p.3, 6–8, 13',
+        ref: 'Introduction PDF p.3, 6–8, 12–13',
         title: '센서로 주변 지도를 어떻게 만들까?',
         subtitle: '자율주행 센서 3부작 · 1편 소개와 레이더 → 2편 라이다 → 3편 카메라와 종합 비교',
         blocks: [
@@ -1819,6 +1819,16 @@
               '<strong>Camera View</strong>: 신호등과 차선의 <strong>색·모양</strong>을 봅니다. 한 장의 영상에서 각 픽셀까지의 거리를 직접 재지는 않습니다.',
               '<strong>Radar + Tracking</strong>: <strong>Doppler v<sub>r</sub></strong>는 시선 방향 상대속도, <strong>Track</strong>은 평면 이동 방향과 속력의 예시입니다. 이어서 거리·시선 방향 속도·방향이 어떻게 나오는지 살펴봅니다.'
             ]
+          },
+          {
+            accent: 'accent-amber',
+            num: '04 · 관측이 지도·위치·움직임이 되기까지',
+            heading: '세 센서는 같은 일을 다른 단서로 돕습니다',
+            text: '레이더·라이다는 반사점의 거리와 방향으로 지도 작성과 지도 정합에 쓸 기하 정보를 줍니다. 카메라도 여러 시점에서 차선·표지판 같은 영상 특징을 비교해 지도·위치·이동 추정을 돕습니다.',
+            list: [
+              '<strong>직접 관측 ≠ 완성된 지도나 절대 위치</strong>: 지도 정합과 자기 움직임 추정은 시스템이 수행합니다.',
+              '<strong>융합·추적</strong>: 같은 표적의 기하·영상·속도 단서를 연결하고, 여러 시점에 걸쳐 움직임을 추정합니다. 이 장에서는 실제 융합이나 추적을 실행하지 않습니다.'
+            ]
           }
         ],
         drawerHtml: `
@@ -1840,13 +1850,18 @@
               출력 예: 4D Sparse Point Cloud (R, v_r, θ, φ) + 반사 강도 (보정된 시스템은 RCS를 추정할 수 있음)<br/>
               데모: 고정 자차 기준 v_r = v<sub>rel</sub> · r̂ (도로 평면 근사, 접근 음수 · 이탈 양수). 화살표는 모델의 이동 벡터를 사용한 추적 결과 예시이며 실제 트래커는 실행하지 않습니다.
           </div>
-          <p class="story-text"><a href="./ee259_00_introduction.pdf#page=6" target="_blank" rel="noopener noreferrer">강의노트 PDF</a> · <a href="https://www.youtube.com/watch?v=VvoKJ6xvssQ&amp;t=274s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
+          <div class="story-block accent-amber">
+            <div class="story-num">INTRODUCTION PDF P.8, 12–13</div>
+            <div class="story-heading">강의의 센서별 역할 비교</div>
+            <p class="story-text"><strong>Radar / LiDAR</strong>: 매핑·위치 추정에는 직접적인 기하 관측을 제공하고, 오도메트리에는 방식에 따라 직접 또는 간접으로 기여합니다. <strong>Camera</strong>: 강의 표에서는 세 기능 모두에 간접 기여로 분류합니다. 예를 들어 영상 특징을 시점 간 대응시켜 주변 구조나 자기 움직임을 추정합니다. 여기서 직접/간접은 관측의 성격을 구분하는 말이며, 단독으로 지도·절대 자세를 출력한다는 뜻이 아닙니다.</p>
+          </div>
+          <p class="story-text"><a href="./ee259_00_introduction.pdf#page=8" target="_blank" rel="noopener noreferrer">강의노트 PDF · 센서별 역할</a> · <a href="https://www.youtube.com/watch?v=VvoKJ6xvssQ&amp;t=274s" target="_blank" rel="noopener noreferrer">관련 Stanford 영상 구간</a></p>
         `
       },
       {
         id: '02',
         badge: 'ACT 0 · SLIDE #02 / 11',
-        ref: 'Introduction PDF p.4–5, 10, 12–14',
+        ref: 'Introduction PDF p.4–5, 10–14',
         title: "센서를 블랙박스로 보면 놓치는 것",
         subtitle: "관측이 어떻게 만들어졌는지 알면, 어떤 정보가 남았는지 판단할 수 있습니다.",
         blocks: [

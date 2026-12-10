@@ -56,7 +56,7 @@
 
 ## 3. 전체 5막(5-Act) 발표 구성 로드맵
 
-1. **`Act 0. 프롤로그`** (`#01 ~ #03`) — **세미나 취지(비즈니스 핵심 3대 센서), `Black Box` 한계와 문제의식, `EM Spectrum` 물리 모델 전환** *(작성 및 초기 구현 완료)*
+1. **`Act 0. 프롤로그`** (`#01 ~ #03`) — **지도 질문 → 세 센서의 Mapping·Localization·Odometry 기여와 융합 → `Black Box` 한계 → `EM Spectrum` 비교** *(작성 및 초기 구현 완료)*
 2. **`Act 1. 레이더 (Radar) — 77GHz RF 전자기파 물리부터 MIMO 4D 신호처리까지`** (`#04 ~ #11`) — **`① Physics` (`#04`: RF 전파·`RCS`·`Doppler`·`77GHz`) → `② Hardware & Transducer` (`#05~#06`: `Patch Antenna`·트랜시버·`Pulse/FMCW/PMCW`) → `③ DSP Pipeline` (`#07~#09`: `2D FFT`·`CFAR`·`MIMO DOA` 4D 완성) → `④ 현실 도로 한계 & 성능 Tradeoff` (`#10~#11`: 4대 성능 `tradeoff`·`multipath`·간섭)** *(상세 작성 및 초기 구현 완료)*
 3. **`Act 2. 라이다 (LiDAR) — 레이저·가우시안 빔 광학부터 광검출·코히어런트 신호처리까지`** (`#12 ~ #20`) — **`① Physics` (`#12~#13`: `Stimulated Emission`·`905/1550nm`·`Gaussian Beam` 광학) → `② Hardware & Transducer` (`#14~#16`: `EEL/VCSEL`·빔 스캐너·`PIN/APD/SPAD`+`TIA`·`Direct/Coherent I/Q` 수신기) → `③ DSP Pipeline` (`#17~#18`: `Leading-Edge/Multi-Echo`·`Triangular FMCW`·기하 `DOA`) → `④ 현실 도로 한계 & 성능 Tradeoff` (`#19~#20`: `Collimation` 역설·파장/방식 `tradeoff`·안개 `Mie scattering`·고체형 `OPA`)** *(본 문서 상세 작성 완료)*
 4. **`Act 3. 카메라 (Camera) — 기하광학 결상 물리부터 CMOS 픽셀·ISP 파이프라인까지`** (`#21 ~ #28`) — **`① Physics` (`#21~#22`: 수동 상 형성·`Exposure`·`Geometrical Optics` 가우스 렌즈 법칙) → `② Hardware & Transducer` (`#23~#24`: `f`/`f-number`·`Microlens`·`Bayer CFA`·`3T CMOS APS`) → `③ ISP Pipeline` (`#25~#26`: `Demosaicing`·`AWB`·`Tone Mapping`·`2D Convolution`) → `④ 현실 도로 한계 & 성능 Tradeoff` (`#27~#28`: `DoF/FOV/Motion Blur` `tradeoff`·역광/저조도 한계·`Stereo/Thermal/DVS/SCAMP`)** *(상세 작성 및 구현 완료)*
@@ -80,28 +80,39 @@
 
 ## 5. `[Act 0. 프롤로그]` 슬라이드별 상세 요구사항
 
-### Slide `#01` — 자율주행의 세 가지 눈: Radar · LiDAR · Camera
+### Slide `#01` — 센서로 주변 지도를 어떻게 만들까?
 
-- **원본 레퍼런스**: [ee259_00_introduction.pdf](./ee259_00_introduction.pdf) p.3, p.6–9 / YouTube Lecture 1
-- **슬라이드 역할**: 세미나 오프닝 & 비즈니스 맥락 제시 + 동일 주행 환경에 대한 3대 센서 출력 직관 비교
-- **핵심 메시지 및 텍스트 구성**:
-  1. **우리 비즈니스와의 직결성**: 자율주행 및 미래 모빌리티 비즈니스의 가장 핵심적인 물리적 기반인 **Radar, LiDAR, Camera** 세 가지 센서를 다룬다.
-  2. **세미나의 핵심 목표 선언**: 센서를 단순히 결과 데이터(`point cloud`, `image`)만 꺼내 쓰는 `black box`로 보는 시각에서 벗어나, **물리 법칙(Physics) → 하드웨어 구조(Hardware) → 신호처리(Signal Processing)**까지 전 과정을 관통하여 이해한다.
-  3. **동일한 도로, 세 가지 전혀 다른 시선**: 같은 도로 위에서도 각 센서가 사용하는 물리량에 따라 포착하는 정보와 놓치는 정보가 완전히 다르다.
+- **원본 레퍼런스**: [Introduction p.6](./ee259_00_introduction.pdf#page=6), [p.8 센서별 역할](./ee259_00_introduction.pdf#page=8), [p.12–13 센싱·인지](./ee259_00_introduction.pdf#page=12), [Stanford 영상 4:34부터](https://www.youtube.com/watch?v=VvoKJ6xvssQ&t=274s).
+- **발표 및 설명 패널 순서**:
+  1. “지도란 무엇일까요?”로 시작한다. 지도는 무엇이 어디에 있는지를 같은 좌표 기준으로 표현한 것이며, Ground Truth는 모사 기준 장면이지 센서가 만든 지도가 아니다.
+  2. **Mapping**: 내 주변에 무엇이 어디에 있는가? **Localization**: 지도에서 나는 어디에 있는가? **Odometry**: 방금 나는 얼마나 움직였는가?
+  3. `Ground Truth → LiDAR → Camera → Radar + Tracking`(`1 → 3 → 4 → 2`)으로 전환해 기하, 영상 특징, 방사속도의 차이를 보여준다.
+  4. 세 센서를 본 뒤 각 관측이 지도·위치·이동 추정에 어떻게 기여하는지 설명한다. 라이다·레이더의 거리와 방향은 정합에 쓸 기하 단서다. 카메라에서는 여러 시점의 차선·표지판 등의 특징을 대응시켜 구조를 복원하거나 자차 움직임을 추정할 수 있다.
+- **원강의 p.8의 비교 (이 수업의 분류)**:
+
+  | 센서 | Mapping | Localization | Odometry |
+  |---|---|---|---|
+  | Radar | 직접 기하 단서 | 직접 기하 단서 | 방식에 따라 직접 또는 간접 |
+  | LiDAR | 직접 기하 단서 | 직접 기하 단서 | 방식에 따라 직접 또는 간접 |
+  | Camera | 간접 | 간접 | 간접 |
+
+  ‘직접’은 관측의 성격을 뜻한다. 지도 생성·지도 정합·절대 위치/자세 추정은 센서의 직접 출력이 아니라 시스템의 연산이다.
+- **센싱과 인지의 연결**: 실무 예시로 동일 차량의 라이다 위치·카메라 특징·레이더 방사속도를 연결하는 융합, 여러 시점의 동일 차량을 잇는 추적을 설명한다. 화면에서는 지도 생성·융합·실제 트래커를 실행하지 않는다. 융합의 상세 내용은 3편 종합 비교에 둔다.
+- **완료 기준**: 패널과 대본의 순서가 같고 심화 패널에는 센서별 기여가 정리되어 있다. #12~#31의 Coming Soon 표시와 기존 조작은 유지한다.
 - **Three.js 3D 씬 구성 (`Shared 3D Driving Scene`)**:
   - **공통 3D 도로 환경 오브젝트**:
     - 다차선 아스팔트 도로 및 흰색/황색 차선 마킹, 횡단보도
     - 자차(`Ego Vehicle`): 전면 범퍼(`Radar`), 루프 중앙(`LiDAR`), 전면 윈드실드 상단(`Camera`) 장착 위치가 시각적 마커로 표시된 3D 차량 모델
     - 동적/정적 주변 객체: 전방 주행 승용차(일정 속도로 전진), 옆 차선 고속 추월 차량, 반대 차선 접근 차량, 횡단보도 앞 보행자, 삼색 신호등(적/황/녹 점등 상태), 도로 표지판, 도로 우측 금속 가드레일
-    - **실시간 동적 동기화 필수**: 모든 뷰 모드(`Ground Truth`, `Radar View`, `LiDAR View`, `Camera View`)에서 동적 객체(주행 차량·보행자)의 위치 이동에 맞춰 해당 객체의 와이어프레임 실루엣, `Radar`/`LiDAR` `point cloud` 클러스터, `radial velocity` 벡터 화살표 및 3D 라벨이 **1:1로 실시간 동기화되어 함께 이동**해야 한다.
+    - **실시간 동적 동기화 필수**: 모든 뷰 모드(`Ground Truth`, `Radar + Tracking`, `LiDAR View`, `Camera View`)에서 동적 객체(주행 차량·보행자)의 위치 이동에 맞춰 해당 객체의 와이어프레임 실루엣, `Radar`/`LiDAR` `point cloud` 클러스터, 평면 이동 방향 예시 화살표 및 방사속도 3D 라벨이 **1:1로 실시간 동기화되어 함께 이동**해야 한다.
 - **인터랙티브 뷰 전환 기능 (`4-Way View Mode Switcher`)**:
   - 사용자가 화면 하단/우측의 4개 모드 버튼을 클릭(또는 단축키 `1~4` 입력)하면 **동일한 3D 도로 공간이 부드러운 카메라 트윈 및 셰이더/오브젝트 전환과 함께 각 센서의 시각으로 즉시 변환**된다.
   1. **`[Ground Truth (실제 도로 환경)]`**
      - 자연광 조명, 차량/차선/신호등의 실제 색상과 입체 형상이 모두 온전히 보이는 기준 3D 주행 뷰.
-  2. **`[Radar View]`**
+  2. **`[Radar + Tracking]`**
      - 배경 도로 메쉬는 어두운 와이어프레임/실루엣으로 감쇠되고, 자차 범퍼에서 방사되는 반투명 청록색 RF 파동(`77GHz` wave cone)이 전방으로 퍼져 나간다.
-     - 차량·보행자·가드레일 등 전파 반사체(`RCS`가 있는 지점) 중 **자차 `Radar` 센서를 마주 보는 근접 반사면(예: 선행/우측 추월 차량의 후면 범퍼 및 자차 방향 측면 모서리, 대향 차량의 전면 범퍼)**에 **비교적 성긴(sparse) 3D `point cloud`**가 생성되며, 각 타겟 포인트마다 **radial velocity 크기와 방향(접근=적색/주황, 이탈=청색, 정지=회백색)을 나타내는 3D 속도 벡터 화살표**가 명확히 표시된다.
-     - **시각적 포인트**: 세부 외형 윤곽이나 신호등 색상은 알 수 없지만, 먼 거리 차량의 존재와 **이동 속도(`Doppler`)**만큼은 즉각적이고 직접적으로 측정됨을 보여준다.
+     - 차량·보행자·가드레일 등 전파 반사체(`RCS`가 있는 지점) 중 **자차 `Radar` 센서를 마주 보는 근접 반사면(예: 선행/우측 추월 차량의 후면 범퍼 및 자차 방향 측면 모서리, 대향 차량의 전면 범퍼)**에 **비교적 성긴(sparse) 3D `point cloud`**가 생성되며, 표적별로 **Doppler vᵣ(시선 방향 상대속도의 스칼라)**와 **Track 방향 화살표·평면 속력 예시**를 분리한다. 시연의 Track은 장면 모델에서 가져오며 실제 추적 결과가 아니다.
+     - **시각적 포인트**: 세부 외형 윤곽이나 신호등 색상은 알 수 없지만, 먼 거리 차량의 존재와 **시선 방향 상대속도(`Doppler`)**를 추정할 수 있다. 횡단 중에도 방사속도는 작을 수 있으며, 0.0은 반올림 표시일 수 있다.
   3. **`[LiDAR View]`**
      - 자차 루프 `LiDAR` 센서(`(0, 1.62, 10.9)`)에서 출발하는 360° 다채널 3D 레이저 광선 레이캐스팅(`first-hit raycasting`)을 수행하여, **차량·보행자·표지판·가드레일을 투과하지 않고 오직 `LiDAR` 센서를 마주 보는 가시 표면(전방/측면/상면)에만 고밀도 3D `point cloud`가 생성**되며 각 객체 뒤쪽 도로에는 실시간 가림 그림자(`occlusion shadow`)가 형성된다 (`Height/Range` 컬러맵과 반사 강도 기반 **`Intensity`** 뷰 지원).
      - **스캔 빔 통과 강조 및 잔상 감쇠(`Persistence Decay`)**: 회전하는 3D 레이저 스캔 빔이 지나가는 순간 해당 방위각의 `point cloud`가 **진하고 선명하게(`alpha = 1.0` + 파면 하이라이트)** 점등되고, 빔이 지나간 뒤에는 다음 스캔 주기가 돌아올 때까지 **서서히 흐릿·반투명해지는 잔상 효과**를 구현한다.
@@ -118,7 +129,7 @@
 
 ### Slide `#02` — 왜 센서의 동작 원리까지 알아야 할까: Moravec's Paradox와 `Black Box`의 함정
 
-- **원본 레퍼런스**: [ee259_00_introduction.pdf](./ee259_00_introduction.pdf) p.4–5, p.9–14 / YouTube Lecture 1
+- **원본 레퍼런스**: [ee259_00_introduction.pdf](./ee259_00_introduction.pdf) p.4–5, p.9–14 / YouTube Lecture 1. 박쥐·드론 p.10, 카메라 HDR p.11, 센싱·인지 p.12–13, E2E p.14.
 - **슬라이드 역할**: SW/알고리즘 중심 사고에서 흔히 빠지는 "`point cloud`나 `image` 결과만 받아 쓰면 된다"는 통념을 깨고, 물리·하드웨어·신호처리 통합 이해의 당위성을 확립
 - **핵심 메시지 및 3단계 논리 구성**:
   1. **Moravec's Paradox ("가상 세계 AI는 쉬워도, 물리 세계 지각은 극도로 어렵다")**
@@ -126,7 +137,7 @@
   2. **`Black Box` 접근법의 한계 — Drone vs Bat, 그리고 실무의 3가지 벽**
      - 스펙상 화려한 센서를 달고도 가공된 `image`·`point cloud` 요약본만 소비하는 드론(`black box` 방식)보다, 초음파 메아리의 미세한 물리 신호(`raw signal`) 특성을 뇌에서 온전히 활용하는 박쥐가 복잡한 숲속을 훨씬 정교하게 비행한다.
      - 자율주행 실무에서도 센서 출력단 뒤의 AI 모델만으로는 절대 해결할 수 없는 물리적 한계들이 존재한다:
-       - **Camera 실무 사례 (`HDR` 탄생 배경)**: 터널 출구 역광에서 픽셀 `saturation`으로 하얗게 날아간 영역은 뒷단 딥러닝 모델이 아무리 뛰어나도 앞차를 복원할 수 없다. 노출(`exposure`), 광전 변환 `saturation`, `tone mapping` 원리를 알아야 다중 노출 합성 **`HDR`** 해법이 나온다.
+       - **Camera 실무 사례 (`HDR`, Introduction p.11)**: 8비트 출력 255와 RAW 포화를 구분한다. 같은 RAW 노출에서 잃은 밝기 차이는 복원할 수 없으며, 다른 노출에 차이가 남았다면 HDR 합성에 활용할 수 있다. 화면은 합성 예시다.
        - **Radar 실무 사례 (`Multipath`)**: 금속 가드레일에 전파가 튕겨 빈 차선에 가짜 타겟이 찍히는 **`multipath` (`multipath ghost`)** 현상은 전파 경로와 배열 신호처리 원리를 알아야 걸러낼 수 있다.
        - **LiDAR 실무 사례 (`Scattering`)**: 안개 입자에 레이저가 산란되어 차량 코앞 허공에 가짜 장애물 `point cloud`가 생기는 **`Mie scattering`** 현상은 파장과 광검출(`multi-echo` 등) 원리를 알아야 다룰 수 있다.
   3. **결론 — 아키텍처가 진화해도 변하지 않는 기반**
@@ -154,7 +165,7 @@
 - **원본 레퍼런스**: [ee259_00_introduction.pdf](./ee259_00_introduction.pdf) p.3, p.6–8 / [ee259_04_radar.pdf](./ee259_04_radar.pdf) p.7–8 / [ee259_05_lidar.pdf](./ee259_05_lidar.pdf) p.10, p.29, p.59 / [ee259_06_vision_sensors.pdf](./ee259_06_vision_sensors.pdf) p.16, p.18, p.34
 - **슬라이드 역할**: Act 1~3 개별 센서 심화로 들어가기 전, 세 센서를 하나의 `EM Spectrum` 위에 놓되 파장($\lambda$) 스케일에 따라 **지배적인 물리 법칙(파동성 vs 입자성)과 공학 해석 모델 자체가 어떻게 달라지는지** 명확한 통합 프레임워크 제공
 - **핵심 메시지 및 텍스트 구성**:
-  1. **자율주행 센싱의 3대 기능**: **Mapping**(*내 주변에 무엇이 있는가*), **Localization**(*지도 위에서 나는 어디에 있는가*), **Odometry**(*나는 어떻게 움직이고 있는가*)에 세 센서가 직접(`direct`) 또는 간접(`indirect`)적으로 기여한다.
+  1. **#01과 역할 분리**: 센서별 Mapping·Localization·Odometry 기여는 #01에서 다룬다. #03은 파장, 입자·구경 크기, 그리고 수신 방식에 따른 차이에 집중한다.
   2. **`EM Spectrum` 위에서 파장($\lambda$)이 바꾸는 물리 모델과 검출 원리**:
      - Radar, LiDAR, Camera가 다루는 신호는 모두 동일한 전자기파 스펙트럼(`RF mmWave` · `NIR` · `Visible light`) 위에 놓여 있으며, 공간 전파와 매질 굴절의 뿌리는 맥스웰 방정식에 맞닿아 있다.
      - 그러나 **파장($\lambda$)이 `mm → µm → nm`로 약 1만 배 짧아지고 주파수가 수백 `THz`로 올라가면서, 지배적인 물리 현상과 실제 공학 해석 모델, 그리고 센서 검출 방식(고전 전자기장 vs 양자 광전효과)이 근본적으로 전환**된다:
@@ -919,7 +930,7 @@
 ## 10. Three.js 기술 스택, 물리 일관성 및 단일 HTML 패키징 세부 규격
 
 1. **단일 파일 무빌드 아키텍처 (`Zero-Build Single HTML`)**
-   - 단일 파일명: `ee259_sensor_signal_processing_3d.html` (`Nginx` 배포 시 `/var/www/docs/EE259/index.html`로 복사하여 `http://10.115.37.20:12345/EE259`에서 서빙).
+   - 단일 파일명: `ee259_sensor_signal_processing_3d.html` (배포 시 지정된 웹 루트에 `index.html`로 배치).
    - ES Module `importmap`을 통해 `three@0.160.0` 코어와 `OrbitControls`, `CSS2DRenderer` 애드온을 로드하며 외부 번들러 없이 브라우저에서 단독 실행된다.
 2. **물리적 운동 · 파동 방향 일관성 원칙 (`Strict Physical Consistency`)**
    - 동적 객체(주행 차량, 보행자, 이동 타겟)가 표시된 상대 속도 부호(`접근 v_r < 0`, `정지 v_r = 0`, `이탈 v_r > 0`)를 가질 때는 왕복 사인파 진동(`Math.sin`)을 금지하고 **반드시 속도 벡터·`Doppler` 부호와 일치하는 단방향 등속/루프 이동**으로 구현한다.
