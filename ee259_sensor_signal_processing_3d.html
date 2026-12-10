@@ -1819,32 +1819,12 @@
         id: '02',
         badge: 'ACT 0 · SLIDE #02 / 11',
         ref: 'Introduction PDF p.4–5, 10, 12–14',
-        title: "왜 센서의 동작 원리까지 알아야 할까: Moravec's Paradox와 Black Box의 함정",
-        subtitle: '같은 출력만으로 소실된 측정 정보를 유일하게 복원할 수 없다',
+        title: "센서를 블랙박스로 보면 놓치는 것",
+        subtitle: "관측이 어떻게 만들어졌는지 알면, 어떤 정보가 남았는지 판단할 수 있습니다.",
         blocks: [
-          {
-            accent: 'accent-amber',
-            num: "01 · MORAVEC'S PARADOX",
-            heading: '가상 세계 추론 AI보다 어려운 물리 세계의 지각',
-            text: '정제된 텍스트·기호를 다루는 지능보다 한 살배기 아이 수준의 지각(Perception)과 이동이 훨씬 어려운 이유는, 현실 도로의 신호가 <strong>역광, 안개, 전자기 노이즈, 다중 반사</strong>라는 거친 물리 현상 속에 파묻혀 있기 때문입니다.'
-          },
-          {
-            accent: 'accent-rose',
-            num: '02 · THE BLACK BOX TRAP',
-            heading: 'Drone vs Bat, 그리고 자율주행 실무의 3가지 벽',
-            text: '가공된 요약본만 소비하는 <code class="term">black box</code> 드론보다, 메아리 파형(<code class="term">raw signal</code>)의 물리 모델을 온전히 활용하는 박쥐가 숲속을 비행하는 사례를 비교합니다. 강의의 질문은 센서 출력이 아니라 물리 모델과 관측을 어떻게 활용하느냐입니다.',
-            list: [
-              '<strong>Camera 역광</strong>: 8비트 흰색만으로 RAW 포화를 판단할 수 없습니다. 한 RAW 노출의 포화로 소실된 차이는 그 노출에서 복원할 수 없고, 다른 노출에 차이가 남으면 HDR에 쓸 수 있습니다.',
-              '<strong>Radar 반사</strong>: 금속 가드레일 반사로 빈 차선에 생기는 <code class="term">multipath ghost</code> → 전파 경로와 배열 위상 신호처리를 알아야 억제 가능',
-              '<strong>LiDAR 안개</strong>: 물방울 후방 산란으로 전방 허공에 생기는 <code class="term">Mie scattering</code> 가짜 벽 → 파장 산란 물리와 <code class="term">multi-echo</code> 검출 원리가 필수'
-            ]
-          },
-          {
-            accent: 'accent-violet',
-            num: '03 · ARCHITECTURE INVARIANT',
-            heading: '아키텍처가 진화해도 변하지 않는 기반',
-            text: '전통적 모듈형 스택(<code class="term">Sensing → Perception → Planning → Control</code>)이든 최신 <code class="term">End-to-End</code> 학습 모델이든, 성능 한계를 돌파하는 열쇠는 근본적인 센싱 원리의 이해에 있습니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "터널 역광 · 출력과 RAW 구분", text: "8비트 영상의 255는 표시값입니다. 그 값만 보고 RAW가 포화됐다고 단정할 수 없습니다." },
+          { accent: 'accent-emerald', num: '02', heading: "원리 관통 · 다른 노출 보기", text: "한 RAW 노출에서 밝기 차이를 잃었더라도, 짧은 노출에 그 차이가 남아 있다면 HDR 합성에 쓸 수 있습니다. 화면은 합성 예시입니다." },
+          { accent: 'accent-amber', num: '03', heading: "박쥐와 드론 · 강의의 질문", text: "더 좋은 하드웨어가 더 나은 자율비행을 보장할까요? 센서 출력에만 의존할 때 놓치는 단서를 생각해 봅니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-amber">
@@ -1882,27 +1862,12 @@
         id: '03',
         badge: 'ACT 0 · SLIDE #03 / 11',
         ref: 'Introduction PDF p.3, 6–8 · Radar PDF p.14–16',
-        title: '전자기파 스펙트럼(EM Spectrum)과 물리 모델의 전환: Wave · Beam · Ray & Photon',
-        subtitle: '동일한 전자기파라도 파장과 구조물 크기의 비에 따라 적합한 근사와 수신 방식이 달라진다',
+        title: "전자기파 스펙트럼",
+        subtitle: "파장과 물체 크기의 비, 그리고 수신 방식이 달라집니다.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · RADAR (λ ≈ 3.9 mm · 77 GHz · ACTIVE)',
-            heading: 'EM Wave (맥스웰 파동) 영역 + 안테나 전자기 유도',
-            text: '파장이 안테나 크기와 비슷한 <code class="term">mm</code> 단위이므로 회절·간섭·<code class="term">phase</code>가 지배적입니다. 안개 입자(예: 10~50µm)보다 파장이 훨씬 길어 Rayleigh 영역에 있고 광학 센서보다 통상 안개 감쇠가 작으며, 안테나 전자가 전자기장 진동(진폭·위상)을 고전 전자기학적으로 직접 수신합니다. 빔이 넓게 퍼지므로 <code class="term">MIMO virtual array</code>와 <code class="term">FFT</code>로 각도를 계산합니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '02 · LIDAR (λ ≈ 905–1550 nm · 수백 THz · ACTIVE)',
-            heading: 'Gaussian Beam + Photon (파동 광학 + 양자 광검출)',
-            text: '파장이 Radar보다 약 <strong>2,500배 짧아져</strong> 작은 <code class="term">collimating lens</code>만으로 바늘처럼 좁은 <code class="term">Gaussian beam</code>을 만들어 초고해상도를 얻지만 안개 입자 지름이 파장보다 커 <code class="term">Mie scattering</code>에 의한 감쇠와 후방 산란이 생길 수 있습니다. 수백 THz 진동은 회로가 직접 못 따라가므로 반도체 <code class="term">photodiode</code>의 내부 광전효과(<code class="term">photon</code>, E_p = hf)로 검출합니다.'
-          },
-          {
-            accent: 'accent-amber',
-            num: '03 · CAMERA (λ ≈ 400–700 nm · 수백 THz · PASSIVE)',
-            heading: 'Geometrical Ray + Photon (기하광학 + 광자 적분)',
-            text: '파장이 렌즈 크기보다 수만 배 작고(λ ≪ D) 비간섭성 주변광을 받으므로 회절·간섭을 생략한 <strong>기하광학(<code class="term">Geometrical Optics</code> / <code class="term">Ray</code> 모델)</strong>으로 결상을 설계합니다. 수백만 개 <code class="term">Bayer CMOS</code> 픽셀이 위상 없이 <code class="term">photon</code> 에너지 총합(<code class="term">exposure</code>)을 적분해 색과 의미를 읽지만 직접 <code class="term">ToF</code>가 없어 3D 깊이가 2D로 압축됩니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "레이더 · 77 GHz, 약 3.9 mm", text: "전파를 보내고 반사 신호의 주파수와 위상을 읽습니다. 20 µm 안개 방울보다 파장이 훨씬 길어 광학보다 안개 감쇠가 대체로 작습니다." },
+          { accent: 'accent-emerald', num: '02', heading: "라이다 · 1550 nm 예시", text: "좁은 빛을 보내 표면에서 돌아온 신호를 읽습니다. 이 파장은 안개 방울보다 짧고, 후방 산란은 앞에 가짜 반사처럼 보일 수 있습니다." },
+          { accent: 'accent-amber', num: '03', heading: "카메라 · 550 nm 예시", text: "렌즈가 주변의 빛을 모으고 픽셀이 노출 동안 빛에 반응합니다. 세 센서의 파동이 근본적으로 다른 것은 아닙니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-cyan">
@@ -1929,27 +1894,12 @@
         id: '04',
         badge: 'ACT 1 · STAGE 1 PHYSICS · #04 / 11',
         ref: 'Radar PDF p.7–17, 21–24, 35–37, 48–49',
-        title: 'RF 전자기파 전파 · 산란(RCS) · Doppler 물리와 77GHz 대역',
-        subtitle: '[Stage 1 · 물리 법칙] 공간으로 퍼지는 전자기파에 거리·속도·반사 정보가 담기는 원리',
+        title: "반사와 Doppler",
+        subtitle: "정지 → 등속 접근 → 등속 이탈에서 수신 파형을 비교합니다.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · EM RADIATION & FAR-FIELD',
-            heading: '시변 전류 방사와 Near-Field → Far-Field 평면파 전이',
-            text: '도선 내 시변 전류 밀도 <strong>J(r, t)</strong>가 수직으로 진동하는 <strong>E</strong>·<strong>H</strong> 전자기파(<code class="term">Poynting vector</code> S_av)를 방사합니다. 경계 거리 <strong>2D²/λ</strong> 바깥인 <code class="term">far-field</code>에서는 구면파가 국소 평면파(η ≈ 377 Ω)로 근사되며 가까운 표적이나 큰 배열에서는 이 근사의 적용 여부를 확인해야 합니다.'
-          },
-          {
-            accent: 'accent-violet',
-            num: '02 · TOF, DOPPLER WAVELENGTH & RX PHASE',
-            heading: 'TX 파동의 타겟 반사 → 파장 압축·팽창과 RX 수신 위상 기록',
-            text: '<code class="term">TX</code>에서 일정 파장 <strong>λ_TX</strong>로 나간 마루가 이동 타겟에서 반사되어 돌아오면 <code class="term">RX</code>에는 왕복 지연 <strong>τ = 2R(t)/c</strong>만큼 이전 위상이 그대로 찍힙니다. <strong>접근</strong> 시 다음 마루가 더 가까운 곳에서 일찍 반사되어 <strong>반사 파장이 짧아지고(λ_RX &lt; λ_TX, f_d &gt; 0)</strong>, <strong>이탈</strong> 시 더 먼 곳에서 늦게 반사되어 <strong>반사 파장이 길어집니다(λ_RX &gt; λ_TX, f_d &lt; 0)</strong>. (등속이면 일정 비율 유지, 가속이면 갈수록 점점 더 압축·팽창)'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '03 · 1/R⁴ ATTENUATION & 76–81 GHz WINDOW',
-            heading: '왕복 1/R⁴ 확산 감쇠와 77GHz(W-band) 대기 투과 창',
-            text: '원거리장에서 고정 RCS·방향의 점 표적을 가정하면 왕복으로 각각 <strong>1/R²</strong>씩 퍼져 수신 전력은 <strong>1/R⁴</strong>에 비례합니다. 수증기·산소(60GHz 피크) 흡수를 피한 <code class="term">76–81GHz</code>(λ ≈ 3.9mm)는 안개 투과성과 <strong>4~5GHz 광대역</strong>을 활용할 수 있습니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "정지 · 지연은 있어도 주기는 같다", text: "표적이 30 m 앞이면 전파의 왕복 시간은 약 200 ns입니다. 거리가 일정하면 위상 지연은 고정되고 수신·송신 주파수는 같습니다." },
+          { accent: 'accent-emerald', num: '02', heading: "접근과 이탈 · 거리가 얼마나 빨리 바뀌나", text: "접근하면 수신 주파수가 올라가고 이탈하면 내려갑니다. 여기서 이탈은 양의 vᵣ, 음의 RF 도플러입니다. 화면의 파장 차이는 시각적으로 과장했습니다." },
+          { accent: 'accent-amber', num: '03', heading: "횡단과 왕복 감쇠", text: "옆으로 가로지르는 표적도 최근접 순간에는 vᵣ=0일 수 있습니다. 반사가 사라진 것은 아닙니다. 고정 RCS의 원거리 점 표적이라면 왕복 확산으로 수신 전력은 1/R⁴에 비례합니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-cyan">
@@ -1970,27 +1920,12 @@
         id: '05',
         badge: 'ACT 1 · STAGE 2 HARDWARE ① · #05 / 11',
         ref: 'Radar PDF p.19–33, 35–38',
-        title: '77GHz Microstrip Patch Antenna 소자와 Radar Range Equation',
-        subtitle: '[Stage 2 · 하드웨어 및 검출 소자 ①] 전파와 회로 전류를 변환하는 안테나 소자와 링크 버짓',
+        title: "안테나와 반사 신호 세기",
+        subtitle: "Single Patch → Patch Array, 같은 조건에서 송신 전력만 1× → 2×.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · TRANSDUCER: MICROSTRIP PATCH ANTENNA',
-            heading: 'PCB 위에 집적되는 77GHz Microstrip Patch 배열',
-            text: '안테나는 회로 전류와 공간 RF 파동을 양방향 변환하는 핵심 <code class="term">Transducer</code>입니다. 77GHz(λ ≈ 3.9mm)에서는 유전체 PCB(예: Rogers 3003) 위 구리 패치 크기가 수 mm에 불과해, 24GHz 대비 <strong>비슷한 각도 분해능을 더 작은 개구면으로 얻을 수 있습니다</strong>. 화면의 4×4 배열은 <strong>패치 16개가 급전 포트 하나를 공유하는 송신 안테나 개념도</strong>입니다. 별도 RX는 그리지 않았으며, 패치 개수는 #06의 TX/RX 채널 수와 다릅니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '02 · ANTENNA METRICS (U · D · G · A_eff)',
-            heading: '안테나 4대 성능 지표와 송수신 가역성',
-            text: '방향별 방사 강도 <strong>U(θ, φ)</strong>, 등방성 대비 집중도인 <code class="term">Directivity</code> <strong>D</strong>, 방사 효율을 반영한 <code class="term">Gain</code> <strong>G = e_rad·D</strong>, 그리고 에코 포집 면적인 <code class="term">Effective Area</code> <strong>A_eff = (λ²/4π)G</strong>가 송수신 성능을 규정합니다.'
-          },
-          {
-            accent: 'accent-amber',
-            num: '03 · RADAR RANGE EQUATION (P_TX^{1/4} SCALING)',
-            heading: '송신 출력을 2배 높여도 최대 사거리는 19%만 증가한다',
-            text: '왕복 1/R⁴ 감쇠와 수신 감도 <strong>P_RX,min</strong>을 결합하면 최대 사거리 <strong>R_max ∝ [P_TX · G² · λ² · σ / P_RX,min]^{1/4}</strong>가 됩니다. 네제곱근 법칙 때문에 사거리를 2배 늘리려면 P_TX를 16배 높이거나, 제곱으로 기여하는 안테나 이득 <strong>G</strong>를 높여야 합니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "패치 16개 · 급전 포트 1개", text: "4×4 그림은 패치 16개가 한 RF 포트를 공유하는 송신 안테나 개념도입니다. 패치 개수와 #06의 TX/RX 채널 수는 다릅니다." },
+          { accent: 'accent-emerald', num: '02', heading: "빔과 RCS · 같은 거리에서도 반사 세기가 다르다", text: "배열은 에너지를 특정 방향에 집중시킬 수 있습니다. 표적 반사 세기는 실제 면적뿐 아니라 모양·재질·방향에도 좌우됩니다." },
+          { accent: 'accent-amber', num: '03', heading: "전력을 두 배로 늘리면 · 사거리 약 19% 증가", text: "다른 조건을 고정한 링크 버짓에서 사거리는 송신 전력의 네제곱근에 비례합니다. 화면의 거리·이득 숫자는 실측이 아닌 예시입니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-amber">
@@ -2014,27 +1949,12 @@
         id: '06',
         badge: 'ACT 1 · STAGE 2 HARDWARE ② · #06 / 11',
         ref: 'Radar PDF p.40–45, 47, 50–52, 68–73',
-        title: 'RF 트랜시버 회로 체인과 파형 하드웨어 (Pulse · FMCW · PMCW)',
-        subtitle: '[Stage 2 · 하드웨어 및 검출 소자 ②] 초고주파 에코를 아날로그 프론트엔드와 ADC로 담아내는 구조',
+        title: "FMCW와 beat frequency",
+        subtitle: "TX 시간 파형 → TX/RX 주파수–시간 → Mixer + LPF의 IF 파형.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · SINGLE-CHIP MIMO RFIC CHAIN',
-            heading: '송신(LO·PA)부터 수신(LNA·I/Q Mixer·LPF·ADC)까지의 하드웨어 체인',
-            text: '현대 차량용 76–81GHz Radar는 다채널(예: <code class="term">3 TX × 4 RX</code>) 트랜시버를 단일 CMOS RFIC에 집적합니다. 미약한 에코는 <code class="term">LNA</code> 증폭 후 <code class="term">I/Q Mixer</code>와 <code class="term">LPF</code>를 거쳐 기저대역 <code class="term">IF</code> 신호로 변환된 뒤 <code class="term">ADC</code>에서 디지털화됩니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '02 · FMCW HARDWARE (ANALOG DECHIRPING)',
-            heading: '수 GHz 광대역 Chirp을 수 MHz 저속 ADC로 받는 아날로그 Dechirping',
-            text: '<code class="term">FMCW</code> 트랜시버는 송신 선형 <code class="term">chirp</code>을 수신 <code class="term">Mixer</code>의 기준 입력(<code class="term">LO</code>)으로 직접 인가합니다. 두 신호의 주파수 차이만 남기 때문에 수~수십 Ms/s급 <strong>저속·저전력·저비용 ADC</strong>만으로도 초정밀 거리 해상도를 얻습니다.'
-          },
-          {
-            accent: 'accent-violet',
-            num: '03 · PULSE VS PMCW DIGITAL TRANSCEIVER',
-            heading: '초기 Pulse 구조와 디지털 코드 기반 PMCW 하드웨어',
-            text: '<code class="term">Pulse</code> 방식은 높은 첨두 전력이 필요해 차량용에서 퇴조했으며, 차세대 <code class="term">PMCW</code>는 고정 <code class="term">LO</code>에 <code class="term">BPSK</code> 디지털 코드(MLS·Gold code)를 실어 보내고 코드 대역폭에 맞는 <strong>ADC</strong>로 샘플링한 뒤 디지털 상관 처리를 수행합니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "왼쪽 · Chirp 1과 Chirp 2", text: "높이가 아니라 마루 간격이 달라집니다. 한 chirp 안에서 마루가 촘촘해지고, 다음 chirp가 낮은 주파수부터 다시 시작합니다." },
+          { accent: 'accent-emerald', num: '02', heading: "가운데 · 가로 지연 τ와 세로 주파수 차 f<sub>b</sub>", text: "정지 표적에서 RX는 TX보다 늦습니다. 기울기가 같은 두 선을 같은 순간에 비교하면 일정한 차 주파수 f<sub>b</sub>=bτ가 나옵니다. 이동 표적에는 도플러 항도 섞입니다." },
+          { accent: 'accent-amber', num: '03', heading: "오른쪽 · ADC가 받는 것은 거리값이 아닌 IF 신호", text: "Mixer와 LPF 뒤에는 정지 표적 예시에서 일정한 주기의 IF가 남습니다. Pulse는 에코 도착 시간, PMCW는 코드 상관으로 지연을 읽습니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-cyan">
@@ -2055,27 +1975,12 @@
         id: '07',
         badge: 'ACT 1 · STAGE 3 DSP ① · #07 / 11',
         ref: 'Radar PDF p.50–64, 69–81',
-        title: 'DSP 파이프라인 ① 거리·속도 추정: FMCW 2D Range-Doppler FFT',
-        subtitle: '[Stage 3 · 신호처리 ①] 교육용 모식도 · 실제 ADC 샘플을 FFT한 결과가 아닙니다',
+        title: "Range–Doppler 신호처리",
+        subtitle: "교육용 모식도 · 실제 ADC 샘플을 FFT한 결과는 아닙니다.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · STEP 1: ADC SAMPLES → 1D RANGE-FFT (RANGE PROFILE)',
-            heading: 'Raw IF(ADC Samples)에서 단일 Chirp 1D FFT로 Range Profile 생성',
-            text: '먼저 <code class="term">ADC</code>가 수집한 시간 영역 원시 행렬(<strong>ADC Samples</strong> s_IF[m, n])의 각 <code class="term">chirp</code>(<code class="term">fast-time</code> n축)에 <strong>1D Range-FFT</strong>를 수행하면, <code class="term">beat frequency</code> <strong>Δf ≈ 2bR/c</strong> 피크를 따라 거리 축으로 변환된 <strong>Range Profile</strong> 행렬 S_R[m, k]가 만들어집니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '02 · STEP 2: SLOW-TIME DOPPLER-FFT → RANGE-DOPPLER MAP',
-            heading: '연속 M개 Chirp 간 위상 회전(Δφ)을 2차 FFT해 Range-Doppler Map 완성',
-            text: '송신 신호에 수신 신호의 켤레를 곱하는 이 예에서는 <code class="term">chirp</code> 사이의 거리 변화에 따라 초기 IF 위상이 <strong>Δφ = +4π v_r T / λ</strong>씩 바뀝니다. <strong>Range Profile</strong>의 각 거리 빈에서 M개 <code class="term">chirp</code>(<code class="term">slow-time</code> m축) 방향으로 <strong>2차 Doppler-FFT</strong>를 수행하면 비로소 <strong>Range-Doppler Map</strong> S_IF[l, k]가 완성됩니다.'
-          },
-          {
-            accent: 'accent-violet',
-            num: '03 · PMCW DIGITAL CORRELATION COUNTERPART',
-            heading: '비교: PMCW의 디지털 순환 상관(Cyclic Correlation) + Doppler FFT',
-            text: '<code class="term">PMCW</code>에서는 1차 Range-FFT 대신 송신 코드 복제본과의 <strong>순환 상관(R_ssIF[n])</strong> 피크 위치로 거리를 찾고, 서브프레임 내 L개 코드 평균(SNR 향상) 후 K-포인트 <strong>Doppler-FFT</strong>로 동일한 <code class="term">Range-Doppler map</code>을 생성합니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "Raw IF · 빠른 시간과 느린 시간", text: "가로는 한 chirp 안의 ADC 샘플, 세로는 chirp 번호입니다." },
+          { accent: 'accent-emerald', num: '02', heading: "1D Range-FFT · 가로만 거리가 된다", text: "한 chirp 안의 IF 주파수 피크로 거리를 추정합니다. 세로축은 아직 chirp 번호이며, 다음 단계에 필요한 복소 위상을 유지합니다." },
+          { accent: 'accent-amber', num: '03', heading: "2D Range–Doppler · 같은 거리에서 시선속도 비교", text: "같은 거리 빈의 chirp 간 위상을 Doppler-FFT로 읽습니다. −20 → 0 → +20 m/s를 비교하면, 같은 거리·도플러 빈에서는 이 두 축만으로 구분하기 어렵다는 점이 보입니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-emerald">
@@ -2098,27 +2003,12 @@
         id: '08',
         badge: 'ACT 1 · STAGE 3 DSP ② · #08 / 11',
         ref: 'Radar PDF p.85–90',
-        title: 'DSP 파이프라인 ② 적응형 표적 검출: Fixed Threshold vs CFAR',
-        subtitle: '[Stage 3 · 신호처리 ②] 합성 격자 예제 · 임계값 비교이며 실측 성능이나 오경보율 평가가 아닙니다',
+        title: "피크에서 표적 후보로, CFAR",
+        subtitle: "Fixed Threshold → 2D CA-CFAR · 합성 점수와 셀 수를 비교합니다.",
         blocks: [
-          {
-            accent: 'accent-rose',
-            num: '01 · WHY FIXED THRESHOLD FAILS',
-            heading: '고정 임계값(Fixed Threshold)의 근거리 오검출 · 원거리 미검출 딜레마',
-            text: '실제 도로의 <code class="term">Range-Doppler map</code>은 근거리 지면 <code class="term">clutter</code>와 환경에 따라 배경 잡음 높이가 달라집니다. 단일 기준선 <strong>P_fixed</strong>를 낮추면 근거리 오경보가 쏟아지고, 높이면 원거리 저-<code class="term">RCS</code> 보행자가 묻혀 사라집니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '02 · ADAPTIVE CA-CFAR ALGORITHM',
-            heading: '주변 셀로부터 국소 잡음 바닥을 실시간 추정하는 CFAR',
-            text: '<code class="term">CFAR</code>(Constant False Alarm Rate)는 검사 대상 셀(<code class="term">CUT</code>) 주변 셀들의 평균 전력에 배율 <strong>α</strong>를 곱해 셀마다 맞춤형 임계값 <strong>P_CFAR[l, k]</strong>를 계산합니다. 목표 오경보율은 균질한 배경 등 통계 가정에 맞춰 α를 정할 때의 이론적 의미이며, 아래 합성 예제는 오경보율 평가가 아닙니다.'
-          },
-          {
-            accent: 'accent-amber',
-            num: '03 · GUARD CELLS & TRAINING CELLS',
-            heading: '타겟 에너지의 자기 마스킹(Self-Masking)을 막는 Guard Ring',
-            text: '<code class="term">CUT</code> 바로 옆에는 완충 구간인 <code class="term">Guard Cells</code>(n_G)를 두어 타겟 피크 자체의 퍼진 에너지가 잡음 평균을 높여버리는 현상을 줄이고, 그 바깥 <code class="term">Training Cells</code>(n_T)로 국소 배경을 추정합니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "고정 문턱 · 같은 기준을 모든 셀에 적용", text: "배경이 높은 곳의 셀은 기준을 넘고, 배경이 낮은 곳의 약한 표적은 기준 아래에 남을 수 있습니다." },
+          { accent: 'accent-emerald', num: '02', heading: "적응 문턱 · CUT → Guard → Training", text: "검사 셀(CUT) 바깥의 Training Cells로 국소 배경을 추정하고 α를 곱합니다. Guard Cells는 표적의 에너지가 그 추정에 섞이는 일을 줄입니다." },
+          { accent: 'accent-amber', num: '03', heading: "결과 읽기 · 셀 수와 실차 오경보율은 다르다", text: "이 예시는 α=1.75와 Guard ON에서 비교합니다. 표시된 카운트는 합성 격자에서 표적 영역 바깥의 기준 초과 셀 수입니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-emerald">
@@ -2140,27 +2030,12 @@
         id: '09',
         badge: 'ACT 1 · STAGE 3 DSP ③ · #09 / 11',
         ref: 'Radar PDF p.92–110, 113–135',
-        title: 'DSP 파이프라인 ③ MIMO 신호 분리, Virtual Array, 3D Radar Data Cube',
-        subtitle: '[Stage 3 · 신호처리 ③] 교육용 모식도 · 그래프는 실제 Angle-FFT·MUSIC·TDM 보정 결과가 아닙니다',
+        title: "안테나 간 위상 차이와 방향",
+        subtitle: "가상 배열 → 거리·방위각 지도 → 4D 점 · 알고리즘 실측 결과가 아닌 모식도.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · MIMO DEMULTIPLEXING & TDM PHASE COMPENSATION',
-            heading: '송신 채널 직교 분리(TDM·FDM·CDM)와 필수 이동 위상 보정',
-            text: '가상 배열 합성을 위해 <code class="term">TDM</code>(순차 송신)·<code class="term">FDM</code>·<code class="term">CDM</code>(Hadamard/Gold code)으로 송신 신호를 분리합니다. 특히 상용 주류인 <code class="term">TDM-MIMO</code>에서는 안테나 간 송신 시차 동안 이동 타겟이 만든 위상 오차를 <strong>TDM Phase Compensation</strong>으로 반드시 보정해야 각도가 틀어지지 않습니다.'
-          },
-          {
-            accent: 'accent-violet',
-            num: '02 · MIMO VIRTUAL ARRAY (N_TX + N_RX → N_TX × N_RX)',
-            heading: '물리 안테나 3+4=7개로 12개 가상 수신 배열을 합성하는 원리',
-            text: '원거리장에서는 송수신 쌍의 공간 위상을 위치 벡터 합 <strong>r̃_RX = r_TX + r_RX</strong>으로 나타냅니다. <strong>N_TX · N_RX</strong>는 채널 조합 수이며, 배치에 따라 가상 위치가 겹칠 수 있습니다. 아래 1D 배열은 방위각 예시이고, 고도각까지 추정하려면 두 축의 배열 정보가 필요합니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '03 · ANGLE-FFT → RANGE-ANGLE MAP & 4D POINT CLOUD',
-            heading: '3차 Angle-FFT로 Range-Angle Map 생성 및 최종 4D Point Cloud 출력',
-            text: '<code class="term">Radar Data Cube</code>(Range×Doppler×Virtual Array)에서 안테나 P축으로 <strong>3차 Angle-FFT(DBF)</strong> 또는 <code class="term">MUSIC</code> 초해상도 기법을 수행하면 전방 조감도 상의 <strong>Range-Angle Map</strong>이 형성되며, <code class="term">CFAR</code> 검출 피크들과 결합해 최종 <strong>4D Point Cloud (R, v_r, θ, φ)</strong>가 출력됩니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "물리 안테나에서 가상 배열로", text: "TX 3 × RX 4는 채널 조합 12개입니다. 이 그림은 겹치지 않는 12개 가상 위치의 1D 예시이고, 고도각까지 보려면 다른 방향의 배열 정보가 필요합니다." },
+          { accent: 'accent-emerald', num: '02', heading: "TDM 보정 · 공간 위상과 이동 위상 구분", text: "TX 사이 송신 시각 차에 물체가 움직이면 이동 위상이 섞입니다. DOA 곡선의 피크 이동은 보정 원리를 보여주는 모식도입니다." },
+          { accent: 'accent-amber', num: '03', heading: "같은 거리·속도에서도 방향이 다를 수 있다", text: "거리·속도 빈에서 안테나별 위상을 비교해 방향을 추정합니다. 4D 점의 속도는 물체의 3D 속도 벡터가 아니라 방사속도 vᵣ입니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-violet">
@@ -2183,27 +2058,12 @@
         id: '10',
         badge: 'ACT 1 · STAGE 4 TRADEOFFS · #10 / 11',
         ref: 'Radar PDF p.55, 63–66, 73, 81–83, 111–112, 123',
-        title: 'Radar 시스템 성능 Tradeoff 종합 설계 (거리 · 속도 · 각도/FOV · 파형)',
-        subtitle: '[Stage 4 · 한계 및 Tradeoff ①] 왜 사거리·해상도·최대 속도·시야각을 동시에 극대화할 수 없는가',
+        title: "대역폭과 거리 분해능",
+        subtitle: "대역폭, 같은 TX의 반복 간격, 배열 간격을 한 번에 하나씩 바꿉니다.",
         blocks: [
-          {
-            accent: 'accent-cyan',
-            num: '01 · RANGE & VELOCITY TRADEOFFS',
-            heading: 'ΔR vs R_max, 그리고 TDM 안테나 수가 깎아먹는 최대 속도 |v_r,max|',
-            text: '램프 시간과 유효 IF 상한을 고정하고 B를 키우면 <strong>ΔR ≈ c/(2B)</strong>은 작아지고 기울기 b가 커져, 정지 표적의 <strong>R_IF,max ≈ c f_IF,max/(2b)</strong>가 줄어듭니다. 또한 <code class="term">TDM-MIMO</code>에서 각도 해상도를 위해 <strong>N_TX</strong>를 늘리면 최대 속도 <strong>|v_r,max| = λ / (4 N_TX T_eff)</strong>가 1/N_TX로 급감합니다.'
-          },
-          {
-            accent: 'accent-amber',
-            num: '02 · ANGULAR RESOLUTION VS FIELD OF VIEW (FOV)',
-            heading: '소자 간격 d = λ/2 법칙과 Grating Lobe 모호성',
-            text: '각도 해상도 <strong>Δθ = λ / (P d cosθ)</strong>를 개선하려고 고정 소자 수 P에서 간격 <strong>d</strong>를 λ/2보다 넓히면, 최대 비모호 시야각 <strong>FOV = 2 arcsin(λ / 2d)</strong>가 180° 미만으로 좁아지며 허상 각도(<code class="term">grating lobe</code>)가 나타납니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '03 · PRACTICAL PRESETS & FMCW VS PMCW',
-            heading: '대역폭만 바꾸는 교육용 비교와 실제 설계의 차이',
-            text: '화면은 <strong>chirp ramp 30 µs, 유효 IF 상한 약 16.67 MHz</strong>를 고정해 대역폭만 비교하는 교육용 계산입니다. 300 MHz와 750 MHz의 모델상 IF 거리 상한은 각각 250 m, 100 m입니다. 실제 탐지 사거리는 SNR과 표적 조건에도 제한됩니다. <code class="term">PMCW</code>는 코드·처리로 간섭을 완화할 수 있지만 ADC/DSP 부담은 파형과 샘플링 설계에 따라 달라집니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "BW 300 → 750 MHz · 거리 분해능과 IF 거리 한계", text: "램프 시간과 IF 상한을 고정하면 분해능 기준이 0.50 → 0.20 m로 좋아지지만, 이 시연의 IF 거리 한계는 250 → 100 m로 줄어듭니다. 실제 탐지 거리는 반사 세기와 SNR에도 좌우됩니다." },
+          { accent: 'accent-emerald', num: '02', heading: "2 TX → 4 TX · 같은 TX를 다시 보는 시간", text: "전체 chirp 시작 간격을 유지하고 TX 수를 늘리면 같은 TX의 관측 간격이 길어져 비모호 속도 범위가 줄어듭니다. 관측을 더 오래 모으면 속도 분해능이 좋아집니다." },
+          { accent: 'accent-amber', num: '03', heading: "소자 간격 0.50λ → 0.78λ · 분해능과 시야각", text: "같은 소자 수에서 간격을 넓히면 주엽은 좁아질 수 있지만 각도 모호성도 생깁니다. 화면의 각도 범위는 이상적 위상 기준으로, 실제 탐지 FOV와 다릅니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-amber">
@@ -2225,27 +2085,12 @@
         id: '11',
         badge: 'ACT 1 · STAGE 4 CHALLENGES · #11 / 11',
         ref: 'Radar PDF p.137–142',
-        title: '현실 도로의 물리적 한계(Multipath · Interference · Spillover)와 완화 방향',
-        subtitle: '[Stage 4 · 한계 및 Tradeoff ②] 실제 주행 환경을 교란하는 3대 물리 현상과 차세대 4D Imaging Radar',
+        title: "다중 반사와 가짜 점",
+        subtitle: "직달·우회 경로 → 상호 간섭 → 송수신 누설 · 합성 예시.",
         blocks: [
-          {
-            accent: 'accent-rose',
-            num: '01 · MULTIPATH GHOST & MUTUAL INTERFERENCE',
-            heading: '가드레일 반사 허상(Multipath Ghost)과 차량 간 상호 간섭',
-            text: '금속 가드레일·벽면 다중 반사 경로는 빈 차선에 가짜 타겟(<code class="term">multipath ghost</code>)을 생성합니다. 또한 맞은편·주변 차량의 동종 77GHz 신호가 유입되는 <code class="term">mutual interference</code>는 전체 <strong>noise floor를 급상승</strong>시켜 저-<code class="term">RCS</code> 보행자를 잡음 속에 묻어버립니다.'
-          },
-          {
-            accent: 'accent-amber',
-            num: '02 · TX-TO-RX SPILLOVER & SYSTEM NOISE',
-            heading: '송수신 직접 누설(Spillover), 위상 잡음, 지면 Clutter',
-            text: '기판 내 송신 신호가 수신단으로 직접 유입되는 <code class="term">spillover</code>는 수신기 <code class="term">dynamic range</code>를 잠식하고 극근거리 허상을 유발합니다(격리로 누설을 줄이고 <code class="term">range gating</code>으로 근거리 검출을 제외할 수 있으나, 이미 포화된 신호는 복원하지 못함). 여기에 <code class="term">LO phase noise</code>, 양자화 잡음, 지면 <code class="term">clutter</code>가 더해집니다.'
-          },
-          {
-            accent: 'accent-emerald',
-            num: '03 · FUTURE: HIGH-RES 4D IMAGING RADAR',
-            heading: '대규모 MIMO · 초해상도 DSP · 고주파 연구 방향',
-            text: '악천후 강인성과 저비용 장점을 유지하면서 LiDAR급 각도 분해능에 다가서기 위해, 대규모 2D <code class="term">MIMO</code> 개구면 + <code class="term">super-resolution</code> 알고리즘 + 다중경로/간섭 완화 파형 + <strong>120–140GHz 등 차세대 주파수 연구</strong>가 진행 중입니다. 대규모 배열과 간섭 완화 설계는 일부 한계를 줄일 수 있지만 검출을 보장하지는 않습니다.'
-          }
+          { accent: 'accent-cyan', num: '01', heading: "Multipath · 내 신호가 다른 길로 돌아온다", text: "파란색은 직달 왕복, 빨간색은 가드레일을 거친 왕복 경로입니다. 긴 경로를 직달 반사로 해석하면 실제 차량이 없는 위치에 허상이 생길 수 있습니다." },
+          { accent: 'accent-emerald', num: '02', heading: "Mutual Interference · 다른 레이더 신호가 들어온다", text: "합성 예시에서 배경과 임계값이 올라가면 같은 보행자 피크가 검출 기준 아래로 갈 수 있습니다. 그래프는 실차 검출 성능 실험이 아닙니다." },
+          { accent: 'accent-amber', num: '03', heading: "TX–RX Spillover · 내 송신 신호가 직접 샌다", text: "격리는 누설을 줄이고, range gating은 근거리 출력을 제외할 수 있지만 포화된 샘플을 복원하지 못합니다. ‘완화 후 가정’은 실제 알고리즘 실행이 아닙니다." }
         ],
         drawerHtml: `
           <div class="story-block accent-rose">
@@ -4836,7 +4681,7 @@
         lblFogRef.element.innerHTML = '안개 입자 (20µm ≪ λ): Rayleigh 투과';
         lblFogRef.element.className = 'label-3d cyan';
       } else if (isLidarRegime) {
-        lblFogRef.element.innerHTML = '안개 입자 (20µm ~ λ): Mie 산란 발생';
+        lblFogRef.element.innerHTML = '안개 입자 (20 µm) > 라이다 파장: 산란·감쇠';
         lblFogRef.element.className = 'label-3d rose';
       } else {
         lblFogRef.element.innerHTML = '안개 입자 (20µm > λ): 가시광선 산란 (시정 악화)';
