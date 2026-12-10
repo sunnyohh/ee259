@@ -3981,7 +3981,7 @@
               else                       { cr = 0.55; cg = 0.62; cb = 0.72; }
             }
           } else {
-            // Height / Z colormap (HSL 0.56 -> 0.08)
+            // Height colormap: scene Y is vertical (HSL 0.56 -> 0.08)
             const normH = THREE.MathUtils.clamp(bestY / 5.8, 0, 1);
             _tmpLidarCol.setHSL(0.56 - normH * 0.48, 0.92, light ? 0.42 : 0.54);
             cr = _tmpLidarCol.r; cg = _tmpLidarCol.g; cb = _tmpLidarCol.b;
@@ -4046,12 +4046,23 @@
     s01LidarGroup.add(lidarLeadGroup);
 
     // Static educational callout labels in LiDAR View
-    s01LidarGroup.add(makeLabel('차선 위치 식별 가능 (높은 NIR Intensity) · 단, 황색/백색 색상 구분 불가', 'emerald', [-1.65, 0.48, 5.4]));
-    s01LidarGroup.add(makeLabel('재귀반사 표지판 (높은 Intensity · 세부 색상/인쇄 의미 손실)', 'emerald', [5.95, 3.85, -10.95]));
+    const lidarLaneLabel = makeLabel('차선 위치 식별 가능 (높은 NIR Intensity) · 단, 황색/백색 색상 구분 불가', 'emerald', [-1.65, 0.48, 5.4]);
+    const lidarSignLabel = makeLabel('재귀반사 표지판 (높은 Intensity · 세부 색상/인쇄 의미 손실)', 'emerald', [5.95, 3.85, -10.95]);
+    s01LidarGroup.add(lidarLaneLabel, lidarSignLabel);
     s01LidarGroup.add(makeLabel('신호등 외형만 감지 · 적/녹 점등 발광 상태 감지 불가', 'rose', [0.2, 6.65, -22.5]));
 
     function updateLidarColormap(mode) {
       s01State.lidarColorMode = mode;
+      const isIntensity = mode === 'intensity';
+      const labelClass = `label-3d ${isIntensity ? 'emerald' : 'rose'}`;
+      lidarLaneLabel.element.className = labelClass;
+      lidarSignLabel.element.className = labelClass;
+      lidarLaneLabel.element.textContent = isIntensity
+        ? '차선 위치 식별 가능 (높은 NIR Intensity) · 단, 황색/백색 색상 구분 불가'
+        : '차선 도색은 도로와 같은 높이 · 높이 색상으로 구분 불가';
+      lidarSignLabel.element.textContent = isIntensity
+        ? '재귀반사 표지판 (높은 Intensity · 세부 색상/인쇄 의미 손실)'
+        : '표지판 판의 형상은 남음 · 재귀반사 강조는 없음';
       updateSlide01LidarScan(_s01LastElapsed, _s01LastLeadZ, _s01LastFastZ, _s01LastOncZ, _s01LastPedX);
     }
     updateSlide01LidarScan(0, -6.5, 1.0, -27.0, 4.35);
@@ -11342,7 +11353,7 @@
             <div class="btn-group">
               <span class="ctrl-label">COLORMAP:</span>
               <button class="mode-btn ${s01State.lidarColorMode === 'intensity' ? 'active-emerald' : ''}" data-lidar-color="intensity">Intensity (반사 강도)</button>
-              <button class="mode-btn ${s01State.lidarColorMode === 'height' ? 'active' : ''}" data-lidar-color="height">Height / Range</button>
+              <button class="mode-btn ${s01State.lidarColorMode === 'height' ? 'active' : ''}" data-lidar-color="height">Height (높이)</button>
             </div>
           ` : ''}
         `;
@@ -11353,6 +11364,7 @@
           btn.addEventListener('click', () => {
             updateLidarColormap(btn.dataset.lidarColor);
             renderBottomControls();
+            renderStatusStrip();
           });
         });
       } else if (currentSlideIdx === 1) {
@@ -12321,7 +12333,13 @@
       const strip = document.getElementById('ui-status-strip');
 
       if (currentSlideIdx === 0) {
-        const info = SLIDE01_MODES[s01State.viewMode];
+        const info = s01State.viewMode === 'lidar' && s01State.lidarColorMode === 'height'
+          ? {
+              ...SLIDE01_MODES.lidar,
+              strengths: '3D 점의 높이로 색상 표시 · 차량, 가드레일, 표지판 판의 기하 형상은 유지',
+              missing: '높이 색상에는 반사 강도가 반영되지 않음 · 같은 높이의 차선 도색과 노면은 구분되지 않으며 표지판의 재귀반사 강조도 사라짐'
+            }
+          : SLIDE01_MODES[s01State.viewMode];
         strip.innerHTML = `
           <div class="status-cell">
             <span class="status-k">감지 원리 (Measured Physics)</span>
