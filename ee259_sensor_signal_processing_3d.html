@@ -1967,7 +1967,7 @@
             accent: 'accent-cyan',
             num: '01 · TRANSDUCER: MICROSTRIP PATCH ANTENNA',
             heading: 'PCB 위에 집적되는 77GHz Microstrip Patch 배열',
-            text: '안테나는 회로 전류와 공간 RF 파동을 양방향 변환하는 핵심 <code class="term">Transducer</code>입니다. 77GHz(λ ≈ 3.9mm)에서는 유전체 PCB(예: Rogers 3003) 위 구리 패치 크기가 수 mm에 불과해, 24GHz 대비 <strong>동일 해상도 기준 개구면 면적이 1/9로 소형화</strong>됩니다.'
+            text: '안테나는 회로 전류와 공간 RF 파동을 양방향 변환하는 핵심 <code class="term">Transducer</code>입니다. 77GHz(λ ≈ 3.9mm)에서는 유전체 PCB(예: Rogers 3003) 위 구리 패치 크기가 수 mm에 불과해, 24GHz 대비 <strong>동일 해상도 기준 개구면 면적이 1/9로 소형화</strong>됩니다. 화면의 4×4 배열은 <strong>패치 16개가 급전 포트 하나를 공유하는 송신 안테나 개념도</strong>입니다. 별도 RX는 그리지 않았으며, 패치 개수는 #06의 TX/RX 채널 수와 다릅니다.'
           },
           {
             accent: 'accent-emerald',
@@ -1986,7 +1986,7 @@
           <div class="story-block accent-amber">
             <div class="story-num">RADAR RANGE EQUATION DERIVATION (EE259 RADAR P.30–38)</div>
             <div class="story-heading">안테나 파라미터와 최대 탐지 거리 수식</div>
-            <p class="story-text">Monostatic Radar에서 안테나 이득 G가 송신 집중도와 수신 유효 면적(A_eff) 양쪽에 기여하여 G² 항을 형성합니다.</p>
+            <p class="story-text">일반식의 안테나 항은 G_TX × G_RX입니다. 이 데모는 같은 방향에서 두 이득이 모두 G라고 가정해 G²을 사용합니다.</p>
           </div>
           <div class="math-box">
             • Directivity: D(θ, φ) = 4π U(θ, φ) / P_rad<br/>
@@ -5617,7 +5617,7 @@
     s05AntGroup.position.set(-7.2, -0.5, 0);
     group05.add(s05AntGroup);
 
-    // Helper: builds physically faithful 3D Transducer geometry (+Z normal) for 'iso' | 'patch' | 'array'
+    // Illustrative transducer geometry (+Z normal); not a to-scale PCB or validated RF layout.
     function buildS05TransducerMesh(mode) {
       const grp = new THREE.Group();
       const copperMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.84, roughness: 0.22 });
@@ -5718,7 +5718,9 @@
     s05Frame24Group.add(lblS05Frame24);
     s05AntGroup.add(s05Frame24Group);
 
-    const lblS05Origin = makeLabel('77GHz 4×4 Patch Array', 'emerald', [0, -1.75, 0]);
+    const S05_ARRAY_LABEL = '송신 안테나 확대 · 패치 16개 / 급전 포트 1개 · 개념도';
+    const S05_ARRAY_ORIGIN_LABEL = '77GHz 4×4 송신 패치 배열 · 이득 예시 ≈ 16 dBi';
+    const lblS05Origin = makeLabel(S05_ARRAY_ORIGIN_LABEL, 'emerald', [0, -1.75, 0]);
     s05AntGroup.add(lblS05Origin);
 
     // 2) Angled Front-Facing 3D Transducer Close-Up Inspector above Origin so structure is crystal-clear!
@@ -5737,7 +5739,7 @@
     s05InspArray.rotation.set(0.18, 0.36, 0);
     s05InspectorGroup.add(s05InspIso, s05InspPatch, s05InspArray);
 
-    const lblS05Inspector = makeLabel('Transducer 확대: 4×4 Patch Array (기판 + 배열 급전망)', 'emerald', [0, 1.95, 0]);
+    const lblS05Inspector = makeLabel(S05_ARRAY_LABEL, 'emerald', [0, 1.95, 0]);
     s05InspectorGroup.add(lblS05Inspector);
 
     // Callout guide line connecting Origin Transducer up to Close-Up Inspector
@@ -5857,8 +5859,8 @@
         lblS05Origin.element.innerHTML = 'Single Microstrip Patch (~7 dBi)';
         lblS05Origin.position.set(0, -1.65, 0);
       } else {
-        lblS05Inspector.element.innerHTML = 'Transducer 확대: 유전체 기판 + 4×4 패치 배열 &amp; 급전 선로망';
-        lblS05Origin.element.innerHTML = '77GHz 4×4 Patch Array (~16 dBi · 1/9 소형화)';
+        lblS05Inspector.element.innerHTML = S05_ARRAY_LABEL;
+        lblS05Origin.element.innerHTML = S05_ARRAY_ORIGIN_LABEL;
         lblS05Origin.position.set(0, -1.65, 0);
       }
 
@@ -11515,7 +11517,7 @@
             <span class="ctrl-label">안테나 빔 패턴 U(θ,φ):</span>
             <button class="mode-btn ${s05State.antType === 'iso' ? 'active' : ''}" data-s05-ant="iso">Isotropic (G=0dBi)</button>
             <button class="mode-btn ${s05State.antType === 'patch' ? 'active-amber' : ''}" data-s05-ant="patch">Single Patch (7dBi)</button>
-            <button class="mode-btn ${s05State.antType === 'array' ? 'active-emerald' : ''}" data-s05-ant="array">Patch Array (16dBi)</button>
+            <button class="mode-btn ${s05State.antType === 'array' ? 'active-emerald' : ''}" data-s05-ant="array">Patch Array (이득 예시 16 dBi)</button>
           </div>
           <div class="slider-wrap" style="max-width:340px;">
             <span class="ctrl-label">송신 전력 P_TX 배율:</span>
@@ -12442,7 +12444,7 @@
           ? '이상적 점 방사원 (기판 없음 · 4π 전방향 균일 방사, G=0dBi)'
           : s05State.antType === 'patch'
           ? '유전체 기판(Rogers 3003) + 단일 구리 패치 & 급전선 (~7dBi)'
-          : '77GHz 4×4 Microstrip Patch Array PCB (~16dBi · 24GHz 대비 1/9 면적)';
+          : '77GHz 4×4 송신 패치 배열 개념도 · 이득 예시 ≈ 16 dBi';
         strip.innerHTML = `
           <div class="status-cell">
             <span class="status-k">Stage 2 · 현재 Transducer 소자</span>
@@ -12450,7 +12452,7 @@
           </div>
           <div class="status-cell">
             <span class="status-k">안테나 이득 기여</span>
-            <span class="status-v good">송신 집중도(G) × 수신 유효 면적(A_eff ∝ G) → G²으로 기여</span>
+            <span class="status-v good">G_TX × G_RX · 이 데모는 송수신 이득이 같다고 가정해 G² 적용</span>
           </div>
           <div class="status-cell">
             <span class="status-k">현재 최대 사거리 (R_max)</span>
