@@ -5949,7 +5949,73 @@
     s06ScopeMesh.position.set(-0.2, 2.35, -3.4);
     group06.add(s06ScopeMesh);
 
+    function drawSlide06FmcwPanels(tPhase) {
+      const ctx = s06ScopeCanvas.getContext('2d');
+      const left = [12, 247, 482];
+      const f0 = 3, slope = 12, delay = 0.20; // Normalized units, not a 77 GHz time scale.
+      const sampleTime = 0.68;
+      const txPhase = u => 2 * Math.PI * (f0 * u + slope * u * u / 2) - 3 * tPhase;
+      const x = (p, u) => left[p] + 28 + 178 * u;
+      const fY = f => 220 - 9.5 * f;
+      const cyan = '#22d3ee', amber = '#fbbf24', green = '#34d399';
+      const label = (str, px, py, color = '#cbd5e1') => { ctx.fillStyle = color; ctx.fillText(str, px, py); };
+      const line = (x1, y1, x2, y2, color, width = 1.5) => {
+        ctx.lineWidth = width; ctx.strokeStyle = color; ctx.beginPath();
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      };
+      const trace = (p, begin, value, color, count) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+        for (let k = 0; k <= count; k++) {
+          const u = begin + (1 - begin) * k / count;
+          const y = value(u);
+          if (k === 0) ctx.moveTo(x(p, u), y); else ctx.lineTo(x(p, u), y);
+        }
+        ctx.stroke();
+      };
+
+      ctx.fillStyle = '#070e1c'; ctx.fillRect(0, 0, 720, 290);
+      ctx.font = 'bold 14px sans-serif';
+      ['① TX · 시간 파형', '② TX / RX · 주파수–시간', '③ Mixer + LPF · IF 파형']
+        .forEach((title, p) => label(title, left[p] + 8, 30, [cyan, '#e2e8f0', green][p]));
+
+      ctx.font = '13px sans-serif';
+      for (let p = 0; p < 3; p++) {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        ctx.strokeRect(left[p], 42, 226, 190);
+        line(x(p, 0), 219, x(p, 1), 219, '#475569');
+        line(x(p, 0), 219, x(p, 0), 58, '#475569');
+        label('t', x(p, 1) + 6, 223);
+        label(p === 1 ? 'f' : '진폭', left[p] + 2, 61);
+      }
+      line(x(0, 0), 143, x(0, 1), 143, '#475569');
+      line(x(2, 0), 143, x(2, 1), 143, '#475569');
+
+      trace(0, 0, u => 143 - 48 * Math.sin(txPhase(u)), cyan, 300);
+      trace(1, 0, u => fY(f0 + slope * u), cyan, 1);
+      trace(1, delay, u => fY(f0 + slope * (u - delay)), amber, 1);
+      trace(2, delay, u => 143 - 48 * Math.cos(txPhase(u) - txPhase(u - delay)), green, 240);
+
+      const measureX = x(1, sampleTime);
+      const txY = fY(f0 + slope * sampleTime), rxY = fY(f0 + slope * (sampleTime - delay));
+      line(measureX, txY, measureX, rxY, '#f8fafc', 2);
+      label('f_b = bτ', measureX + 6, (txY + rxY) / 2 + 5, '#f8fafc');
+      label('TX', x(1, 0.89), fY(f0 + slope * 0.89) - 10, cyan);
+      label('RX', x(1, 0.89), fY(f0 + slope * (0.89 - delay)) + 16, amber);
+      line(x(1, 0), 209, x(1, delay), 209, amber);
+      label('τ', x(1, delay / 2) - 3, 205, amber);
+
+      label('진폭은 일정 · 마루 간격이 좁아짐', left[0] + 7, 254);
+      label('가로: 지연 τ · 세로: 차 주파수 f_b', left[1] + 7, 254);
+      label('같은 chirp가 겹치는 구간만 표시', left[2] + 7, 254);
+      label('정지 표적 · 한 chirp 모식도 · 실제 주파수 및 시간 배율 아님', 20, 277);
+      s06ScopeTex.needsUpdate = true;
+    }
+
     function drawSlide06Scopes(tPhase = 0) {
+      if (s06State.arch === 'fmcw') {
+        drawSlide06FmcwPanels(tPhase);
+        return;
+      }
       const ctx = s06ScopeCanvas.getContext('2d');
       ctx.fillStyle = '#070e1c';
       ctx.fillRect(0, 0, 720, 290);
@@ -5959,26 +6025,10 @@
       ctx.strokeRect(372, 42, 330, 195);
 
       ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 14px monospace';
-      ctx.fillText(s06State.arch === 'fmcw' ? '① TX / RX CHIRP (f–t · 정지 표적 예시)' : '① TX RF WAVEFORM s_t(t)', 24, 28);
+      ctx.fillText('① TX RF WAVEFORM s_t(t)', 24, 28);
       ctx.fillStyle = '#ddd6fe';
       ctx.fillText('② MIXER + LPF OUTPUT → ADC INPUT', 378, 28);
 
-      if (s06State.arch === 'fmcw') {
-        const fY = x => 213 - (x - 40) * 0.53;
-        const segment = (x1,y1,x2,y2,color) => {
-          ctx.strokeStyle = color; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-        };
-        segment(40,222,326,222,'#475569'); segment(40,222,40,64,'#475569');
-        segment(40,fY(40),316,fY(316),'#22d3ee');
-        segment(86,fY(40),316,fY(270),'#fbbf24');
-        segment(224,fY(224),224,fY(178),'#e2e8f0');
-        ctx.font = 'bold 13px sans-serif';
-        ctx.fillStyle = '#22d3ee'; ctx.fillText('TX',292,66);
-        ctx.fillStyle = '#fbbf24'; ctx.fillText('RX',291,104);
-        ctx.fillStyle = '#e2e8f0'; ctx.fillText('f_b = bτ',232,fY(224)+15);
-        ctx.fillText('τ →',45,204); ctx.fillText('f',27,77); ctx.fillText('t',326,222);
-      } else {
       ctx.beginPath(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
       for (let i = 0; i <= 260; i++) {
         const u = i / 260;
@@ -5987,10 +6037,6 @@
         if (s06State.arch === 'pulse') {
           const env = (u > 0.12 && u < 0.32) || (u > 0.68 && u < 0.88) ? 1 : 0;
           y = 140 - env * 62 * Math.sin(u * 130 - tPhase * 4);
-        } else if (s06State.arch === 'fmcw') {
-          const chirpU = (u * 2) % 1;
-          const phase = 2 * Math.PI * (6 * chirpU + 22 * chirpU * chirpU) - tPhase * 3;
-          y = 140 - 60 * Math.sin(phase);
         } else {
           const chips = [1, -1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1];
           const chipSign = chips[Math.floor(u * chips.length) % chips.length];
@@ -6000,7 +6046,7 @@
       }
       ctx.stroke();
 
-      }
+
       ctx.beginPath(); ctx.strokeStyle = s06State.arch === 'pmcw' ? '#fb7185' : '#34d399'; ctx.lineWidth = 2.4;
       for (let i = 0; i <= 260; i++) {
         const u = i / 260;
@@ -6009,8 +6055,6 @@
         if (s06State.arch === 'pulse') {
           const echo = Math.exp(-Math.pow((u - 0.52) / 0.055, 2));
           y = 185 - echo * 105;
-        } else if (s06State.arch === 'fmcw') {
-          y = 140 - 56 * Math.sin(u * Math.PI * 5 - tPhase * 2);
         } else {
           const chips = [1, -1, 1, 1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, -1, -1];
           const cVal = chips[Math.floor(u * chips.length) % chips.length];
@@ -6023,8 +6067,6 @@
       ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px sans-serif';
       const cap = s06State.arch === 'pulse'
         ? 'Pulse: 짧은 고전력 펄스 송신 · 포락선 임계 검출 (차량용 해상도/전력 효율 불리)'
-        : s06State.arch === 'fmcw'
-        ? 'FMCW 모식도: 정지 표적 f_b = bτ · 오른쪽은 LPF를 통과한 IF 톤 예시'
         : 'PMCW 모식도: 코드 대역폭에 맞춰 샘플링 · ADC 비용은 구성에 따라 다름';
       ctx.fillText(cap, 24, 266);
       s06ScopeTex.needsUpdate = true;
