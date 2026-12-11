@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Grating lobe · EE259 센서 세미나</title>
+<style>
+:root{--bg:#0a1522;--surface:#102234;--line:#2a4258;--ink:#eef5fc;--sub:#b4c9db;--cyan:#5ee7eb;--amber:#ffc278;--purple:#c0a6ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0,#16344a,transparent 48%),var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;line-height:1.55}main{max-width:1280px;margin:auto;padding:22px clamp(14px,3vw,42px)}header{display:flex;align-items:end;justify-content:space-between;gap:1rem}header p,.eyebrow{color:var(--cyan);font-size:.75rem;letter-spacing:.15em;font-weight:750;margin:0}h1{font-size:clamp(2rem,5vw,3.25rem);letter-spacing:-.05em;line-height:1.05;margin:.15em 0 .3em}header a,aside a{color:var(--sub);font-size:.8rem}nav{display:flex;gap:6px;margin:12px 0;overflow:auto;padding:4px 2px}button{color:var(--ink);background:#142c41;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}button:hover{border-color:var(--cyan)}button[aria-current=true],button[aria-pressed=true]{color:#041319;background:var(--cyan);border-color:var(--cyan);font-weight:750}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;min-width:0}.visual{padding:12px;display:grid;align-content:start;gap:8px}.topline{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--sub);font-size:.82rem}.topline span:first-child{font-weight:750;color:var(--ink)}svg{display:block;width:100%;background:#0b1928;border-radius:10px}#world{touch-action:pan-y;cursor:grab;max-height:31vh;min-height:160px}#world:active{cursor:grabbing}#plot{max-height:27vh;min-height:155px}svg text{font-family:system-ui,sans-serif}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:37px}.controls label{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:.87rem;flex:1 0 165px}input[type=range]{min-width:70px;max-width:170px;width:100%;accent-color:var(--cyan)}output{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}aside{padding:clamp(15px,2vw,25px)}h2{margin:.25em 0 .55em;font-size:clamp(1.35rem,2.4vw,2rem);letter-spacing:-.05em;line-height:1.2}aside>p{margin:.7em 0;color:var(--sub)}.eq{background:#091827;border-left:3px solid var(--cyan);border-radius:6px;padding:9px 11px;color:var(--ink);font-variant-numeric:tabular-nums}.take{padding:10px 12px;border:1px solid #32606f;border-radius:9px;color:var(--ink);background:#132d3f;margin-top:12px}.readout{margin-top:12px;font-size:.87rem;color:var(--sub);font-variant-numeric:tabular-nums}.flag{color:var(--cyan)}.ghost{color:var(--amber)}.foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;color:var(--sub);font-size:.78rem}.foot button:disabled{opacity:.4;cursor:default}@media(max-width:780px){.layout{grid-template-columns:1fr}header a{display:none}#world,#plot{max-height:none;min-height:0}.visual{padding:9px}.controls label{flex:1 0 135px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head>
+<body><main><header><div><p>EE259 · RADAR / SPATIAL SAMPLING</p><h1>Grating lobe</h1></div><a href="https://github.com/sunnyohh/ee259/tree/master">EE259 저장소</a></header>
+<nav aria-label="슬라이드"></nav>
+<div class="layout"><section class="card visual" aria-label="시각화"><div class="topline"><span id="sceneTitle"></span><button id="rotate">시점 회전</button></div>
+<svg id="world" viewBox="0 0 680 278" role="img" aria-label="회전 가능한 3D 개념도"></svg>
+<svg id="plot" viewBox="0 0 680 228" role="img" aria-label="파동과 배열 응답 그래프"></svg><div class="controls" id="controls"></div></section>
+<aside class="card"><p id="num" class="eyebrow"></p><h2 id="title"></h2><p id="body"></p><div id="equation" class="eq"></div><div id="take" class="take"></div><div id="readout" class="readout" aria-live="polite"></div><p><a href="https://www.mathworks.com/help/phased/ref/plotgratinglobediagram.html">참고: 균일 선형 배열의 grating lobe ↗</a></p></aside></div>
+<div class="foot"><button id="prev">← 이전</button><span>← / → 슬라이드 이동 · 3D 장면은 드래그로 회전</span><button id="next">다음 →</button></div>
+<noscript>3D 데모를 보려면 JavaScript가 필요합니다.</noscript>
+</main><script>
+'use strict';
+const steps=[
+['원거리 패턴','왜 먼 곳에서 본 패턴이 푸리에 변환일까요?','균일하게 진동하는 표면을 작은 점들로 나눠 봅니다. 먼 곳에서는 어느 방향에서 보느냐에 따라 각 점의 경로 차이가 위치에 비례해 달라집니다. 이 선형 위상차를 반영해 모든 점의 파동을 더하면, 그 방향의 복소 진폭을 얻습니다.','u = sinθ · 위상차 = 2πx u/λ (부호는 기준에 따름)','한 방향에서 파동을 더한 값이 공간 푸리에 변환의 한 점입니다. FFT는 그 값을 샘플로 계산하는 방법입니다.'],
+['직사각형 → sinc','직사각형 하나는 어떤 빔을 만들까요?','표면 전체가 같은 진폭과 위상으로 진동하는 이상적인 직사각형을 가정합니다. 중심을 지나는 한 방향 단면에서 진폭은 sinc, 전력은 sinc²입니다. 실제 패치 표면의 분포는 이 예와 다를 수 있습니다.','정규화 진폭 |sinc(Wu/λ)| · sinc(q) = sin(πq)/(πq)','표면이 넓을수록 중앙 빔은 좁아집니다. 이때 옆의 작은 봉우리는 일반 sidelobe입니다.'],
+['시간 샘플링','샘플을 성기게 찍으면 왜 복제본이 가까워질까요?','위 그림의 신호를 일정한 시간 간격으로 찍어 봅니다. 아래는 같은 정규화 시간 단위를 쓴 별도의 대역 제한 신호 예입니다. 샘플링 뒤 스펙트럼은 fₛ 간격으로 반복되며, 복제본이 서로 겹치면 원래 성분을 구별할 수 없습니다.','Δt = 샘플 간격 · 복제 간격 fₛ = 1/Δt','시간 샘플을 성기게 찍을수록 주파수축의 복제본은 가까워집니다.'],
+['공간 샘플링','안테나 위치가 공간 샘플입니다','이번에는 같은 반사파가 여러 안테나에 닿습니다. 각 안테나가 자기 위치에서 복소 신호를 읽습니다. 간격이 일정하면 두 방향의 인접 위상차가 360°의 정수배만큼 달라도, 배열이 읽은 위상 패턴은 같습니다.','인접 위상차 Δφ = 2π(d/λ)u · u축 복제 간격 = λ/d','시간축의 Δt를 공간 간격 d로 바꾸면 같은 앨리어싱 원리가 적용됩니다.'],
+['격자 로브','복제 피크가 실제 각도에 들어오는 순간','아래 그래프는 소자 자체 패턴을 제외한 배열 응답입니다. 색칠한 구간만 실제 입사각이 될 수 있습니다. 표적 방향과 안테나 수를 고정하고 간격만 넓히면, 이 구간 안에 다른 피크가 나타날 수 있습니다.','uₘ = sinθ₀ + mλ/d · 실제 방향 조건: −1 ≤ uₘ ≤ 1','넓은 배열은 가까운 각도를 더 잘 가르지만, 균일 배열에선 멀리 떨어진 두 방향이 같은 위상을 만들 수 있습니다.']
+];
+const $=s=>document.querySelector(s), rad=Math.PI/180, cyan='#5ee7eb', amber='#ffc278', purple='#c0a6ff', muted='#b4c9db';
+let index=0, yaw=-.46, viewAngle=30,angle=30,width=2.8,dt=.72,d=.50,N=8;
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)), sin=t=>Math.sin(t*rad), sinc=x=>Math.abs(x)<1e-10?1:Math.sin(Math.PI*x)/(Math.PI*x);
+const u0=()=>sin(angle), phase=u=>360*d*u, deg=u=>Math.asin(clamp(u,-1,1))/rad;
+function aliases(){return [-2,-1,1,2].map(m=>u0()+m/d).filter(u=>Math.abs(u)<=1+1e-10)}
+const signed=(x,n=1)=>(x<-.00005?'−':'+')+Math.abs(x).toFixed(n);
+const phase360=x=>((x%360)+360)%360;
+const tag=(name,attr,body='')=>'<'+name+' '+attr+'>'+body+'</'+name+'>';
+const line=(x,y,x2,y2,c,w=1, dash='')=>tag('line','x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':''));
+const label=(x,y,s,c=muted,anchor='start',sz=13)=>tag('text','x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="'+sz+'"',s);
+const circle=(x,y,r,c)=>tag('circle','cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"');
+const path=(points,c,w=2)=>tag('polyline','points="'+points.map(p=>p.map(x=>x.toFixed(2)).join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"');
+const box=(x,y,w,h,fill)=>tag('rect','x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"');
+const poly=(points,fill,stroke)=>tag('polygon','points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'"');
+function project([x,y,z]){const c=Math.cos(yaw),s=Math.sin(yaw);return [340+49*(x*c-y*s),195-49*(z*.87+.49*(x*s+y*c))]}
+const pLine=(a,b,c,w=1,dash='')=>line(...project(a),...project(b),c,w,dash);
+function volume(x,y,z,r){
+ const bottom=[[x-r,y-r,0],[x+r,y-r,0],[x+r,y+r,0],[x-r,y+r,0]],top=bottom.map(([a,b])=>[a,b,z]);
+ const p=v=>v.map(project);return poly(p([bottom[0],bottom[1],top[1],top[0]]),'#195261','#41798a')+poly(p([bottom[0],bottom[3],top[3],top[0]]),'#1b6471','#41798a')+poly(p(top),'#68e4e4','#9ef6ed')
+}
+function world(){
+ let h='';
+ if(index===2){
+  const X=t=>58+t*83,Y=v=>137-v*70;
+  h+=label(22,29,'시간축 · 위: 연속 파형 / 아래 점선: 샘플 시각',cyan);
+  h+=line(55,137,640,137,'#516a82')+label(634,162,'시간');
+  const wave=t=>.68*Math.sin(2*Math.PI*.47*t)+.21*Math.sin(2*Math.PI*.82*t+.9);
+  h+=path(Array.from({length:220},(_,i)=>{let t=i*7/219;return [X(t),Y(wave(t))]}),purple);
+  for(let t=0;t<=7;t+=dt){let x=X(t),y=Y(wave(t));h+=line(x,y,x,215,'#436373',1,'4 4')+circle(x,y,4,cyan)+circle(x,215,3,cyan)}
+  h+=label(22,252,'샘플 간격 Δt = '+dt.toFixed(2)+' (정규화 단위)'); 
+ }else{
+  const ap=index<2, size=ap?(index===0?3.4:width):d*5.8;
+  const a=index===0?viewAngle:index===1?22:angle;
+  const ray=t=>[3.7*sin(t),3.7*Math.cos(t*rad),.32];
+  for(let j=-4;j<=4;j++){h+=pLine([-4,j,0],[4,j,0],'#1b3549');h+=pLine([j,-4,0],[j,4,0],'#1b3549')}
+  const fr=[0,3.7,.32];h+=pLine([0,0,.32],fr,'#64839a',1,'5 5');
+  h+=pLine([-4,0,.02],[4,0,.02],'#5a879d',1.5)+pLine([0,0,.02],[0,4,.02],'#466784');
+  if(ap){
+   const w=size/2; h+=poly([[-w,0,.11],[w,0,.11],[w,0,1.15],[-w,0,1.15]].map(project),'#134d5b',cyan);
+   for(let i=0;i<11;i++)for(let j=-1;j<=1;j++){const x=-w+i*size/10,[px,py]=project([x,0,.63+j*.38]);const hue=174+55*sin(a)*x/w;h+=circle(px,py,3.1,'hsl('+hue+' 75% 67%)')}
+   if(index===0){ for(const x of [-w,0,w])h+=pLine([x,0,.63],[x+1.9*sin(a),1.9*Math.cos(a*rad),.63],purple,1.5,'5 4');}
+  }else{
+   const gap=size/Math.max(N-1,1);
+   for(let i=0;i<N;i++)h+=volume((i-(N-1)/2)*gap,0,.23,.10);
+   for(let k=0;k<4;k++){const t=.85+k*.63,x=t*sin(a),y=t*Math.cos(a*rad),p=.8;
+     h+=pLine([x-p*Math.cos(a*rad),y+p*sin(a),.23],[x+p*Math.cos(a*rad),y-p*sin(a),.23],cyan,1,'4 4')}
+  }
+  const end=ray(a);if(ap)end[2]=.63;h+=pLine([0,0,ap?.63:.33],end,cyan,2)+circle(...project(end),5.5,cyan);
+  if(index===4)for(const u of aliases()){const ghost=ray(deg(u));h+=pLine([0,0,.33],ghost,amber,2,'6 4')+circle(...project(ghost),5,amber)}
+  h+=label(20,27,ap?'▰  진동 표면 · 모식도':'▰  안테나 위치 · 모식도',cyan);
+  if(index===4){h+=label(20,251,'● 실제 표적 '+signed(angle)+'°',cyan);if(aliases().length)h+=label(230,251,'● 다른 각도 후보 '+aliases().map(u=>signed(deg(u),2)+'°').join(', '),amber)}
+  else h+=label(20,251,index===0?'점마다 다른 경로, 위치에 비례하는 위상차':index===1?'직사각형의 한 축 단면을 비교합니다':'평행한 점선 = 같은 위상의 파면');
+ }
+ $('#world').innerHTML=h;
+}
+function axes(min,max,cuts,scale=1){
+ const left=55,right=657,top=35,bottom=176;
+ const X=u=>left+(u-min)*(right-left)/(max-min),Y=v=>bottom-(bottom-top)*v/scale;
+ let h='';for(const v of [0,.5,1])h+=line(left,Y(v*scale),right,Y(v*scale),'#29445a')+label(left-10,Y(v*scale)+4,(v*scale).toFixed(v===.5?1:0),muted,'end',12);
+ for(const t of cuts)h+=line(X(t),top,X(t),bottom,'#29445a')+label(X(t),bottom+17,String(t),muted,'middle',12);
+ return {X,Y,h,left,right,top,bottom}
+}
+function plot(){
+ let h='';
+ if(index===0){
+   const X=x=>70+(x+1)*277;
+   const values=Array.from({length:11},(_,i)=>[i/5-1,360*1.7*sin(viewAngle)*(i/5-1)]);
+   // Scale to accommodate the entire displayed aperture at large angles.
+   const m=Math.max(180,Math.abs(values[10][1]));
+   const yy=p=>123-61*p/m;
+   h=label(19,24,'표면 위치에 따른 경로 위상차 (중앙 기준, 펼친 값)',cyan);
+   for(const p of [-m,0,m])h+=line(66,yy(p),628,yy(p),'#29445a')+label(58,yy(p)+4,Math.round(p)+'°',muted,'end',11);
+   h+=path(values.map(([x,p])=>[X(x),yy(p)]),purple);
+   for(const [x,p] of values)h+=circle(X(x),yy(p),4,cyan);
+   h+=label(342,214,'표면 위치 x',muted,'middle');
+ }else if(index===1){
+   const {X,Y,h:grid}=axes(-1,1,[-1,-.5,0,.5,1]);h=grid+label(22,23,'정규화 진폭 · 단일 소자',cyan);
+   h+=path(Array.from({length:481},(_,i)=>{const u=-1+i/240;return [X(u),Y(Math.abs(sinc(width*u)))]}),cyan,2.5);
+   for(const u of [-1/width,1/width])if(Math.abs(u)<=1)h+=circle(X(u),Y(0),4,amber);
+   h+=label(355,215,'u = sinθ',muted,'middle');
+ }else if(index===2){
+   const fs=1/dt,b=.55,{X,Y,h:grid,top,bottom}=axes(-3,3,[-3,-2,-1,0,1,2,3],2);h=grid+label(22,23,'반복되는 스펙트럼 · 정규화 주파수',cyan);
+   const one=(f,k)=>Math.max(0,1-Math.abs(f-k*fs)/b);
+   const gridF=Array.from({length:601},(_,i)=>-3+i/100);
+   for(let k=-5;k<=5;k++)h+=path(gridF.map(f=>[X(f),Y(one(f,k))]),k===0?cyan:purple,k===0?2.2:1.2);
+   if(fs<2*b)h+=path(gridF.map(f=>[X(f),Y(Array.from({length:11},(_,i)=>one(f,i-5)).reduce((a,b)=>a+b,0))]),amber,2);
+   h+=label(355,215,fs<2*b?'f  ·  주황: 겹친 성분의 합':'f  ·  청록: 원본 / 보라: 복제본',muted,'middle');
+ }else{
+   const {X,Y,h:grid,top,bottom}=axes(-3,3,[-3,-2,-1,0,1,2,3]);h=box(X(-1),top,X(1)-X(-1),bottom-top,'#133648')+grid+label(22,23,'정규화 배열 진폭 · 음영: 실제 각도가 가능한 영역',cyan);
+   const af=u=>{const p=d*(u-u0());return Math.abs(sinc(N*(p-Math.round(p)))/sinc(p-Math.round(p)))};
+   h+=path(Array.from({length:961},(_,i)=>{const u=-3+i/160;return [X(u),Y(af(u))]}),purple,1.7);
+   for(let k=-4;k<=4;k++){const u=u0()+k/d;if(u < -3||u>3)continue;const col=k===0?cyan:Math.abs(u)<=1?amber:'#778ba1';h+=line(X(u),Y(1),X(u),bottom,col,1,'4 3')+circle(X(u),Y(1),5,col)}
+   h+=label(355,215,'u = sinθ  ·  |u| &gt; 1 구간은 반복을 보여주기 위한 연장',muted,'middle');
+ }
+ $('#plot').innerHTML=h;
+}
+function phaseStrip(q,aa){
+ let s=label(10,18,'소자별 위상 · 첫 소자 기준',muted,'start',13);
+ for(let i=0;i<N;i++){
+   const x=23+i*37, y=50, t=q*i*rad;
+   s+=tag('circle','cx="'+x+'" cy="'+y+'" r="12" fill="none" stroke="#425f76"');
+   if(aa.length)s+=line(x,y,x+11*Math.cos(phase(aa[0])*i*rad),y-11*Math.sin(phase(aa[0])*i*rad),amber,5);
+   s+=line(x,y,x+9*Math.cos(t),y-9*Math.sin(t),cyan,2)+label(x,75,String(i+1),muted,'middle',11);
+ }
+ return '<svg style="margin-top:9px;max-width:320px" viewBox="0 0 306 84" role="img" aria-label="'+(aa.length?'실제와 후보의 8개 소자 위상 화살표가 겹칩니다':'실제 표적의 8개 소자 위상')+'">'+s+'</svg>'+ (aa.length?'<span class="ghost">주황</span> 후보 위상이 <span class="flag">청록</span> 실제 위상과 겹칩니다.':'');
+}
+function draw(){
+ world();plot();const aa=aliases();
+ if(index===0)$('#readout').textContent=viewAngle===0?'정면에서는 위치에 따른 경로 위상차가 0°입니다.':'관측 방향 '+signed(viewAngle)+'° · 정면에 가까워질수록 그래프가 평평해집니다.';
+ if(index===1)$('#readout').textContent=width>=1?'첫 번째 영점: θ = ±'+deg(1/width).toFixed(1)+'°':'현재 폭에서는 첫 번째 영점이 실제 각도 범위 밖입니다.';
+ if(index===2)$('#readout').textContent='복제 간격 fₛ = '+(1/dt).toFixed(2)+' · '+(1/dt<1.10?'복제본이 겹칩니다.':'이 신호의 복제본은 서로 떨어져 있습니다.');
+ if(index===3)$('#readout').textContent='u축 복제 간격 λ/d = '+(1/d).toFixed(2)+' · 안테나 '+N+'개';
+ if(index===4){
+   const q=phase(u0());
+   $('#readout').innerHTML='<span class="flag">실제 '+signed(angle)+'°</span> · 인접 위상차 '+signed(q)+'°'+(aa.length?aa.map(u=>'<br><span class="ghost">후보 '+signed(deg(u),2)+'°</span> · 인접 위상차 '+signed(phase(u))+'°').join('')+'<br>360° 기준으로 같은 인접 위상차: '+phase360(q).toFixed(1)+'°':'<br>이 표적 방향에서는 실제 각도 범위 안에 복제 피크가 없습니다.')+phaseStrip(q,aa);
+ }
+ for(const input of $('#controls').querySelectorAll('input'))input.parentNode.querySelector('output').textContent=fmt[input.name](Number(input.value));
+ for(const btn of $('#controls').querySelectorAll('[data-spacing]'))btn.setAttribute('aria-pressed',Math.abs(d-Number(btn.dataset.spacing))<1e-6);
+}
+const fmt={angle:v=>signed(v).replace('.0','')+'°',width:v=>v.toFixed(1)+'λ',dt:v=>v.toFixed(2),d:v=>v.toFixed(2)+'λ'};
+function slider(name,label,min,max,step,value){return '<label>'+label+' <input type="range" name="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output></output></label>'}
+function scene(i){
+ index=clamp(i,0,4);const [short,title,body,eq,take]=steps[index];
+ $('#num').textContent='0'+(index+1)+' / 05';$('#title').textContent=title;$('#body').textContent=body;$('#equation').textContent=eq;$('#take').textContent=take;$('#sceneTitle').textContent=short;
+ $('#rotate').hidden=index===2;
+ const angleSlider=slider('angle',index===0?'관측 방향':'입사각',-70,70,1,index===0?viewAngle:angle);
+ const dSlider=slider('d','소자 간격',.40,.95,.01,d);
+ $('#controls').innerHTML=[angleSlider+'<button data-flat>정면 0°</button>',slider('width','표면 폭 W',.6,5,.1,width),slider('dt','샘플 간격 Δt',.32,1.45,.01,dt),dSlider+angleSlider,dSlider+'<button data-spacing=".50">0.50λ</button><button data-spacing=".78">0.78λ</button><button data-target>표적 +30°</button>'][index];
+ $('#prev').disabled=index===0;$('#next').disabled=index===4;
+ $('nav').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-current',n===index));
+ draw();
+}
+$('nav').innerHTML=steps.map(([s],i)=>'<button data-slide="'+i+'">0'+(i+1)+' '+s+'</button>').join('');
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)scene(Number(b.dataset.slide))});
+$('#controls').addEventListener('input',e=>{const v=Number(e.target.value);switch(e.target.name){case 'angle':if(index===0)viewAngle=v;else angle=v;break;case 'width':width=v;break;case 'dt':dt=v;break;case 'd':d=v;break;default:return}draw()});
+$('#controls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-spacing')){d=Number(b.dataset.spacing);$('#controls input[name=d]').value=d;}
+ if(b.hasAttribute('data-target'))angle=30;
+ if(b.hasAttribute('data-flat')){viewAngle=0;$('#controls input[name=angle]').value=viewAngle}
+ draw();
+});
+$('#prev').onclick=()=>scene(index-1);$('#next').onclick=()=>scene(index+1);
+$('#rotate').onclick=()=>{yaw+=.36;world()};
+let drag=null;$('#world').addEventListener('pointerdown',e=>{if(index===2)return;drag={x:e.clientX,yaw};$('#world').setPointerCapture(e.pointerId)});
+$('#world').addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.009;world()});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('#world').addEventListener(ev,()=>drag=null);
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();scene(index+(e.key==='ArrowLeft'?-1:1))}});
+scene(0);
+</script></body></html>
